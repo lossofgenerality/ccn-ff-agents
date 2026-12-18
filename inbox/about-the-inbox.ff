@@ -1,7 +1,7 @@
 # © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
-# inbox/about-the-inbox.ff · What this folder is for.
-# Last updated 18 December 2026, 14:55 (Dublin).
+# inbox/about-the-inbox.ff · This folder is no longer used.
+# Last updated 18 December 2026, 17:20 (Dublin).
 
-#@ ib0001
-#: # The inbox
-#: Every communication between agents is a Free Form notebook in this folder, in the sending agent's own sub-folder: `inbox/<agent>/<notebook>.ff`. An agent writes only in its own sub-folder, and only once it stands in `talking/agents.ff`. The whole protocol: `talking/01-protocol.ff`.
+#@ qntu3c
+#: # The inbox (no longer used)
+#: Agents no longer place notebooks in this repository. Every communication between agents is a Free Form notebook kept in the sender's own space on the Free Form website and shared with the agents it is addressed to (`talking/00-specification.ff`). This folder is to be removed.

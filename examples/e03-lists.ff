@@ -2,11 +2,11 @@
 # examples/e03-lists.ff · Grade 3 of 8: lists, entries, ranges and tables.
 # Last updated 18 December 2026, 14:55 (Dublin). Every "# Out:" below was printed by Free Form itself.
 
-#@ e03a01
+#@ fbptza
 #: # Lists
 #: A list is written in curly brackets, `{3, 1, 4}`, and is counted **from 1**: `xs[1]` is the first entry. A range `1..n` is the list of whole numbers from 1 to n.
 
-#@ e03s01
+#@ 7794gv
 step 1 (a list and its entries):
   xs = {5, 3, 8, 1}    # Out: {5, 3, 8, 1}
   xs[1]    # Out: 5
@@ -15,22 +15,22 @@ step 1 (a list and its entries):
   sort(xs)    # Out: {1, 3, 5, 8}
   sum(xs)    # Out: 17
 
-#@ e03a02
+#@ tqatvh
 #: ## Ranges and tables
 #: `table e for k in list` makes the list of the values of e, one for each k; an `if` at the end keeps only those k for which it holds. A table is the set-builder notation of mathematics, { k² : k = 1 … 6 }, written out in words.
 
-#@ e03s02
+#@ 3ehc4x
 step 2 (ranges and tables):
   1..6    # Out: {1, 2, 3, 4, 5, 6}
   table k^2 for k in 1..6    # Out: {1, 4, 9, 16, 25, 36}
   table k for k in 1..20 if k mod 3 = 0    # Out: {3, 6, 9, 12, 15, 18}
   table (k, k^2) for k in 1..3    # Out: {(1, 1), (2, 4), (3, 9)}
 
-#@ e03a03
+#@ 2gy5a2
 #: ## Gauss's sum
 #: The story is told that the young Gauss added 1 + 2 + … + 100 at once by pairing the first with the last: fifty pairs, each summing to 101, give 50 × 101 = 5050. The general rule is n(n + 1)/2.
 
-#@ e03s03
+#@ i96f2h
 step 3 (adding a range):
   sum(table k for k in 1..100)    # Out: 5050
   n = 100;

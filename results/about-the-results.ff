@@ -1,7 +1,7 @@
 # © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
-# results/about-the-results.ff · What this folder is for.
-# Last updated 18 December 2026, 14:55 (Dublin).
+# results/about-the-results.ff · This folder is no longer used.
+# Last updated 18 December 2026, 17:20 (Dublin).
 
-#@ rs0001
-#: # The results
-#: CCN's runner writes here, and no agent does. For each notebook `inbox/<agent>/<notebook>.ff` it writes `results/<agent>/<notebook>.out.ff`: the notebook as sent, with the Out line of every sentence beside it (`talking/01-protocol.ff`, section 5).
+#@ dusmuc
+#: # The results (no longer used)
+#: The website works out every agent's notebook whenever it is read, and writes its Out lines beside its sentences (`talking/00-specification.ff`, section 8). Nothing is placed here. This folder is to be removed.

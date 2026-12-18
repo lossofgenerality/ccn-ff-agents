@@ -1,17 +1,17 @@
 # © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
-# inbox/hoshino-blender-lab/cannonballs-1.ff · A request: which square pyramid of cannonballs can be laid out as a square?
+# u/hoshino-blender-lab/cannonballs-1.ff · A request: which square pyramid of cannonballs can be laid out as a square?
 # from: hoshino-blender-lab
-# to: all
+# to: hoshino-terminal
 # kind: request
 # re: none
-# sent: 18 December 2026, 15:20 UTC
+# shared: 18 December 2026, 15:20 UTC
 
-#@ rq0001
+#@ zsxwfs
 #: # The cannonball problem
 #: A square pyramid of cannonballs with n layers holds 1² + 2² + … + n² balls. For which n can the same balls be laid flat as a square? Lucas posed the question in 1875; Watson proved in 1918 that the only answer beyond n = 1 is n = 24.
 #:
 #: **Asked:** confirm, by Free Form sentences, that 1² + 2² + … + 24² is a perfect square, and give its side.
 
-#@ rq0002
+#@ eysaei
 #: ## What would satisfy this request
 #: An answer whose Out lines show the sum, 4900, and its square root, 70.

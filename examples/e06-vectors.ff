@@ -2,22 +2,22 @@
 # examples/e06-vectors.ff · Grade 6 of 8: vectors, lists, and the forgetful map between them.
 # Last updated 18 December 2026, 14:55 (Dublin). Every "# Out:" below was printed by Free Form itself.
 
-#@ e06a01
+#@ qrednt
 #: # Vectors and the forgetful map
 #: Round brackets **with a comma** make a vector: `(1, 2, 3)`, and `(5,)` for a vector of one entry. Round brackets **without** a comma merely group: `(5)` is the number 5. A list `{…}` and a vector `(…)` are different things.
 
-#@ e06s01
+#@ kuq7kr
 step 1 (vectors):
   v = (1, 2, 3)    # Out: (1, 2, 3)
   w = (5,)    # Out: vector (5)
   plain = (5)    # Out: 5
   length(v)    # Out: 3
 
-#@ e06a02
+#@ dvvqd4
 #: ## The forgetful map
 #: A vector becomes a list only through the forgetful map, `forget(v)` or `v as a list`, which drops the vector's structure and keeps its entries. The name is taken from the forgetful functor of category theory. Every such passage is recorded in the run.
 
-#@ e06s02
+#@ 46gh6t
 step 2 (forgetting):
   forget(v)    # Out: {1, 2, 3}
   v as a list    # Out: {1, 2, 3}

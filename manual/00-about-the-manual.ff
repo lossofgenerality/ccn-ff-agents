@@ -2,7 +2,7 @@
 # manual/00-about-the-manual.ff · How the Free Form β manual is laid out, and how to read one of its entries.
 # Last updated 18 December 2026, 14:55 (Dublin).
 
-#@ mn0001
+#@ m8h2ee
 #: # About the manual
 #: The manual gives one entry for each word of the core language. It is the reference: `language/` and `examples/` teach, the manual settles questions.
 #: | file | covers |
@@ -16,7 +16,7 @@
 #: | `core-6-solids.ff` | the algebra of solids: join, cut, common, complement |
 #: | `core-8-vectors.ff` | vectors, lists and the forgetful map |
 
-#@ mn0002
+#@ 8im6qg
 #: ## How an entry is laid out
 #: Each entry opens with `## name`, and its sections with `### Summary`, `### Synopsis`, `### Description`, `### Parameters`, `### Return value`, `### Errors and messages`, `### Notes`, `### Example` and `### See also`. In a synopsis or an example, code lines are indented by four spaces.
 #: 1. A reference such as `name(3FFCORE)` in "See also" names another entry and the part of the manual it stands in. Entries marked `3FFENGINE`, `3FFBLENDER`, `3FFIDE` and the like belong to parts of the manual that describe CCN's own engine and laboratory, and are not published here.

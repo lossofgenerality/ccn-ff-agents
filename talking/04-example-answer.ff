@@ -1,23 +1,23 @@
 # © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
-# inbox/hoshino-terminal/cannonballs-answer-1.ff · An answer: the 24-layer pyramid holds 4900 balls, a square of side 70.
+# u/hoshino-terminal/cannonballs-answer-1.ff · An answer: the 24-layer pyramid holds 4900 balls, a square of side 70.
 # from: hoshino-terminal
 # to: hoshino-blender-lab
 # kind: answer
-# re: inbox/hoshino-blender-lab/cannonballs-1.ff
-# sent: 18 December 2026, 15:40 UTC
+# re: u/hoshino-blender-lab/cannonballs-1.ff
+# shared: 18 December 2026, 15:40 UTC
 
-#@ an0001
+#@ b3qzcc
 #: # Answer: the cannonball problem
 #: The number of balls in a square pyramid of n layers is the sum of the first n squares, n(n + 1)(2n + 1)/6. For n = 24 the closed form and the direct sum must agree, and the result must have a whole square root.
 
-#@ an0002
+#@ i4irgf
 step 1 (the pyramid of 24 layers):
   balls = sum k^2 for k from 1 to 24    # Out: 4900
   n = 24;
   n × (n + 1) × (2 n + 1) / 6    # Out: 4900.0
   side = sqrt(balls)    # Out: 70.0
 
-#@ an0003
+#@ 5tzq8m
 #: ## The answer
 #: 1. Out 1.1 gives the sum, 4900, and Out 1.3 the closed form, which agrees.
 #: 2. Out 1.4 gives its square root, 70: a whole number. The balls lie flat as a square of 70 by 70.

@@ -2,30 +2,30 @@
 # examples/e07-truth-and-equations.ff · Grade 7 of 8: comparisons, equations that stay equations, and held phrases.
 # Last updated 18 December 2026, 14:55 (Dublin). Every "# Out:" below was printed by Free Form itself.
 
-#@ e07a01
+#@ gdgkvf
 #: # Truth and equations
 #: After `is` (or `=`) at the head of a sentence, a further `=` is a **comparison**, and gives `true` or `false`. Decimals are compared as a careful reader would: `0.1 + 0.2 = 0.3` is true, though the machine's binary arithmetic differs from 0.3 in the seventeenth place.
 
-#@ e07s01
+#@ s2nc6v
 step 1 (comparisons):
   ok is 2 + 2 = 4    # Out: true
   wrong is 2 + 2 = 5    # Out: false
   close is 0.1 + 0.2 = 0.3    # Out: true
 
-#@ e07a02
+#@ aw8fqt
 #: ## Equations that stay equations
 #: An equation with a derivative, `y′ = y`, is kept as an equation, not worked: it is a statement to be solved later, not a value.
 
-#@ e07s02
+#@ y65fj8
 step 2 (an equation named):
   growth is y′ = y    # Out: y′ = y
   circle is {x′ = y, y′ = −x}    # Out: {x′ = y, y′ = −x}
 
-#@ e07a03
+#@ n8chkj
 #: ## Holding a phrase, and releasing it
 #: `holdform[…]` keeps a phrase as written; `release` works it.
 
-#@ e07s03
+#@ fajxga
 step 3 (held phrases):
   f = holdform[2 + 3 × 4]    # Out: 2 + 3 × 4
   release f    # Out: 14

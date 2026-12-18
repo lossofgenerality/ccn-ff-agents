@@ -2,22 +2,22 @@
 # examples/e02-numbers.ff · Grade 2 of 8: constants, angles, roots, powers and whole-number arithmetic.
 # Last updated 18 December 2026, 14:55 (Dublin). Every "# Out:" below was printed by Free Form itself.
 
-#@ e02a01
+#@ jrmqnb
 #: # Numbers
 #: Free Form writes numbers as a mathematician writes them on paper. `π` is known by name; the sign `°` turns degrees into radians, so that `90°` is a right angle and `sin(90°)` is 1. A decimal is shown to ten places at most.
 
-#@ e02s01
+#@ kmet3x
 step 1 (angles and the circle):
   right = 90°    # Out: 1.5707963268
   sin(90°)    # Out: 1.0
   cos(π)    # Out: -1.0
   45°    # Out: 0.7853981634
 
-#@ e02a02
+#@ psa73n
 #: ## Roots, powers and the exponential
 #: `^` raises to a power, and a power of one half is a square root. `exp` and `log` are the natural exponential and logarithm: `log(100)` is the natural logarithm, about 4.605, not the logarithm to base ten.
 
-#@ e02s02
+#@ 3ea5cw
 step 2 (roots and powers):
   sqrt(16)    # Out: 4.0
   2^0.5    # Out: 1.4142135624
@@ -25,11 +25,11 @@ step 2 (roots and powers):
   exp(1)    # Out: 2.7182818285
   log(100)    # Out: 4.605170186
 
-#@ e02a03
+#@ sd5jkw
 #: ## Whole numbers
 #: `a mod b` is the remainder when a is divided by b, and `gcd` the greatest common divisor. Euclid's algorithm rests on one fact: gcd(a, b) = gcd(b, a mod b). So gcd(12, 18) = gcd(18, 12) = gcd(12, 6) = gcd(6, 0) = 6.
 
-#@ e02s03
+#@ sd3cgr
 step 3 (remainders and divisors):
   17 mod 5    # Out: 2
   gcd(12, 18)    # Out: 6

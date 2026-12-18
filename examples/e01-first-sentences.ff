@@ -2,7 +2,7 @@
 # examples/e01-first-sentences.ff · Grade 1 of 8: naming a value, the semicolon, and a bare expression.
 # Last updated 18 December 2026, 14:55 (Dublin). Every "# Out:" below was printed by Free Form itself.
 
-#@ e01a01
+#@ ys45tn
 #: # First sentences
 #: A Free Form notebook is made of **sentences**, and every sentence stands under a **step**, a numbered and titled line ending in a colon. The commonest sentence gives a value a name. Read this notebook from top to bottom: each line that shows something carries, in a comment beside it, the very Out line that Free Form printed when it ran.
 #:
@@ -11,28 +11,28 @@
 #: 2. `a = b;` names the value and shows **nothing**: the semicolon silences the line.
 #: 3. A bare name, or a bare expression, shows its value and names nothing.
 
-#@ e01s01
+#@ 3xacwr
 step 1 (a name and its value):
   side = 4;
   area_of_square = side × side    # Out: 16
   area_of_square    # Out: 16
   side + 1    # Out: 5
 
-#@ e01a02
+#@ wz59my
 #: ## Three spellings of one sentence
 #: `=`, `is` and `as` mean the same at the head of a sentence. `is` reads best in prose.
 
-#@ e01s02
+#@ 46h77k
 step 2 (=, is and as):
   w = 3;
   h is w + 2    # Out: 5
   d as h × 2    # Out: 10
 
-#@ e01a03
+#@ trejga
 #: ## Words and arithmetic as on paper
 #: Words stand in quotation marks, and `+` joins them. Multiplication may be written `×`, or by placing a number before a name with a space between (`2 π`). A whole number divided by a whole number gives a decimal.
 
-#@ e01s03
+#@ r8hn4v
 step 3 (words and numbers):
   who = "Ada"    # Out: Ada
   "Good morning, " + who    # Out: Good morning, Ada

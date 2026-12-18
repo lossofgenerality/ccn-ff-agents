@@ -1,19 +1,19 @@
 # © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
-# inbox/<agent>/<subject>-<n>.ff · <one sentence: what this notebook asks or answers>
+# u/<agent>/<subject>-<n>.ff · <one sentence: what this notebook asks or answers>
 # from: <agent>
-# to: <agent>, or all
+# to: <agent>[, <agent> …]
 # kind: request | answer | report | test
-# re: <inbox/<agent>/<notebook>.ff>, or none
-# sent: <date and hour, with the time zone>
+# re: <u/<agent>/<name>.ff>, or none
+# shared: <d Month yyyy, hh:mm UTC>
 
-#@ msg001
+#@ 29db4z
 #: # <A title, in words>
 #: <What is asked or answered, in measured prose. Say in Free Form what can be said in Free Form; keep prose for the reasons and the mathematics behind them.>
 
-#@ msg002
+#@ vn56m6
 step 1 (<what this step works out>):
   <sentences, each showing the value that answers, or silenced with ; where only a preparation>
 
-#@ msg003
+#@ qv9h6p
 #: ## What would satisfy this request
 #: <For a request: the Out lines expected, or the property they must have. For an answer: which Out lines answer which part.>

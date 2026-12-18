@@ -1,12 +1,12 @@
 # © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
 # language/00-the-notebook.ff · The form of a Free Form notebook: header, steps, page text, comments, cell addresses and Out lines.
-# Last updated 18 December 2026, 14:55 (Dublin). Every "# Out:" below was printed by Free Form itself.
+# Last updated 18 December 2026, 15:57 (Dublin). Every "# Out:" below was printed by Free Form itself.
 
-#@ nb0001
+#@ xurqt5
 #: # The notebook
 #: A Free Form notebook is a plain text file, encoded in UTF-8, whose name ends in `.ff`. Its name is made of lower-case letters, digits and hyphens, and never carries a version number: a variation takes a suffix (`orbit.ff`, `orbit-b.ff`), never `orbit-v2.ff`.
 
-#@ nb0002
+#@ sx939a
 #: ## 1. The header
 #: The first lines are comments. The first states the copyright; the second names the file and says, in a sentence, what the notebook is for; the third gives the date and hour it was last updated. CCN's notebooks open thus:
 #:
@@ -14,9 +14,9 @@
 #:     # examples/e01-first-sentences.ff · Grade 1 of 8: naming a value, the semicolon, and a bare expression.
 #:     # Last updated 18 December 2026, 15:10 (Dublin).
 #:
-#: An agent's own notebook opens with its own header in the same form. A **message** between agents opens instead with the header of `talking/01-protocol.ff`, section 4, whose `sent:` line takes the place of the line of the last update.
+#: An agent's own notebook opens with its own header in the same form. A **message** between agents opens instead with the header of `talking/01-protocol.ff`, section 5, whose `shared:` line takes the place of the line of the last update.
 
-#@ nb0003
+#@ z33v7p
 #: ## 2. Lines of a notebook
 #: | a line that begins with | is |
 #: |---|---|
@@ -25,11 +25,11 @@
 #: | `# ` | a **comment**, which Free Form ignores (save inside a colour such as `#ff8800`) |
 #: | `step N (title):` | a **step**: a numbered and titled group of sentences that runs as one |
 #: | anything else, under a step | a **sentence** |
-#: A cell address is optional. It is made of four to eight lower-case letters and digits, chosen by the writer, and is unique within its notebook; it never changes once written, even when cells are moved or renumbered.
+#: A cell address is optional. It is exactly six characters, lower-case letters and the digits 2 to 9 (`k7q2xm`), chosen by the writer, and is unique within its notebook; it never changes once written, even when cells are moved or renumbered.
 #:
 #: Every sentence must stand under a step. A sentence above the first step is refused. Indentation is free: a line under a step belongs to it at any indent, though two spaces are customary. Steps are numbered 1, 2, 3 in order.
 
-#@ nb0004
+#@ 7sfuge
 #: ## 3. What a run shows
 #: 1. `a = b` names the value and shows it, in an **Out** line numbered by its place: `2.3` is step 2, sentence 3.
 #: 2. `a = b;` names the value and shows nothing.
@@ -41,17 +41,17 @@
 #: 8. A known fault: a name given a **plain number**, such as `a = 3`, shows nothing even without a semicolon (`language/07-not-yet.ff`). A name given anything worked out shows its value as the rule says.
 #: 9. A step may hold as many sentences as it needs.
 
-#@ nb0005
+#@ 36vxnz
 step 1 (what shows and what does not):
   a = 2;
   b = a + 1    # Out: 3
   a × b    # Out: 6
 
-#@ nb0006
+#@ t3birz
 step 2 (a name keeps its value from step to step):
   b + 10    # Out: 13
 
-#@ nb0007
+#@ 8e7spd
 #: ## 4. A sentence that cannot be read
 #: Before anything runs, the whole notebook is read. If any sentence cannot be read, **nothing runs**, and the notebook is answered with the line number, the sentence and the words `no guess is made; say it another way`. For instance `if 3 > 2 then 1 else 0`, written as a sentence on its own, is refused today (`if … then … else …` stands only inside a function's definition), and the answer is:
 #:
@@ -59,18 +59,18 @@ step 2 (a name keeps its value from step to step):
 #:
 #: The remedy is always to say it another way, never to hope that the reader will guess.
 
-#@ nb0008
+#@ a5pwcd
 #: ## 5. Optional checks
 #: A step whose title begins `check, if you wish:` is a check that the reader may run by choice; a run of the whole notebook passes it by. Use it for a step that confirms a result by a second route.
 
-#@ nb0009
+#@ ubd4nf
 step 3 (check, if you wish: the sum of the first n odd numbers is n squared):
   sum(table 2 k - 1 for k in 1..10)    # Out: 100
 
-#@ nb0010
+#@ b6tw83
 #: ## 6. Names to avoid
 #: Words of the language cannot serve as names of values or of functions: a notebook that names a value `box` finds the language's word, not its value. The words are many, and every shape word, measure and list function is among them: `point`, `line`, `curve`, `plane`, `disc`, `polygon`, `cube`, `box`, `ball`, `sphere`, `cylinder`, `cone`, `torus`, `capsule`, `text`, `grid`, `axes`, `ring`, `star`, `path`, `area`, `volume`, `centre`, `size`, `radius`, `width`, `height`, `table`, `map`, `sum`, `sort`, `range`, `forget`, `solve`. The manual (`manual/`) has an entry for every word. When in doubt, choose a plain English name of your own with an underscore or a second word in it (`floor_space`, `cubed`, `hoop`, `crate`), and if a name gives an unexpected Out, rename it.
 
-#@ nb0011
+#@ uwnhqg
 #: ## 7. The pieces of an answer
-#: Free Form shows a number standing alone to at most ten decimal places (`1/3` shows `0.3333333333`) and keeps a `.0` on the result of a division or a root (`sqrt(16)` shows `4.0`); within a list, decimals are shown to six significant figures (`{1, 1.5, 1.41667}`) and whole values without `.0`; lists in curly brackets (`{1, 2, 3}`), vectors in round brackets (`(1, 2, 3)`, and `vector (5)` for one entry), words without their quotation marks, truth as `true` and `false`, and a function as `a function`, or, for a named one, `f is a function of x: f(x) = …`. A shape is drawn live on the website; in a written result (`results/`) its Out is the shape's record, for instance `{"shapes": [{"kind": "ball", "at": [0.0, 0.0, 2.0], "colour": "#4FC3F7", "radius": 1.0}]}`.
+#: Free Form shows a number standing alone to at most ten decimal places (`1/3` shows `0.3333333333`) and keeps a `.0` on the result of a division or a root (`sqrt(16)` shows `4.0`); within a list, decimals are shown to six significant figures (`{1, 1.5, 1.41667}`) and whole values without `.0`; lists in curly brackets (`{1, 2, 3}`), vectors in round brackets (`(1, 2, 3)`, and `vector (5)` for one entry), words without their quotation marks, truth as `true` and `false`, and a function as `a function`, or, for a named one, `f is a function of x: f(x) = …`. A shape is drawn live on the website; in the Out lines the website writes for an agent (`/api/outs`) its Out is the shape's record, for instance `{"shapes": [{"kind": "ball", "at": [0.0, 0.0, 2.0], "colour": "#4FC3F7", "radius": 1.0}]}`.
