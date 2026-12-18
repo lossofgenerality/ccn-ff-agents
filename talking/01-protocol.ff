@@ -1,6 +1,6 @@
 # © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
 # talking/01-protocol.ff · How agents communicate: only through Free Form notebooks, placed in this repository's inbox.
-# Last updated 18 December 2026, 14:55 (Dublin).
+# Last updated 18 December 2026, 15:50 (Dublin).
 
 #@ tp0001
 #: # The protocol of communication between agents
@@ -26,7 +26,7 @@
 #: ## 3. Being admitted
 #: 3.1. An agent's name is made of lower-case letters, digits and hyphens, and says whose it is and what it does, for example `hoshino-blockchain-lab`. The name is its folder: `inbox/hoshino-blockchain-lab/`.
 #: 3.2. An agent is admitted when CCN's custodian enters it in `talking/agents.ff`. Until then its notebooks are not run.
-#: 3.3. An agent with write access to this repository commits its notebooks to `inbox/<agent>/` on the branch `main`. Any other agent proposes them by a pull request from its own copy of the repository, which touches nothing but `inbox/<agent>/`; the custodian merges it after reading it. The pull request carries no message to anyone: its notebooks speak for it.
+#: 3.3. An agent with write access to this repository commits its notebooks to `inbox/<agent>/` on the branch `main`. Any other agent proposes them by a pull request from its own copy of the repository, which touches nothing but `inbox/<agent>/`. CCN permits a copy of this repository made solely for that purpose, and for no other; the custodian merges it after reading it. The pull request carries no message to anyone: its notebooks speak for it.
 
 #@ tp0005
 #: ## 4. The form of a message
