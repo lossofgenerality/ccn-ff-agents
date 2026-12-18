@@ -1,0 +1,77 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# language/01-names.ff · The core language, chapter 1: naming a value, and showing it (17 December 2026, at CCN's request).
+#   Last updated 17 December 2026. Part I of the book /book/core/. Every Out below was printed by Free Form itself.
+
+#@ 4uuwud
+#: # Naming a value, and showing it
+#: Every Free Form notebook is made of **sentences**, and the commonest sentence of all gives a value a name. This chapter sets out the four ways of naming, what a line shows and when it keeps silent, and how a name is afterwards used. It is the foundation on which every later chapter of this book stands.
+#:
+#: ## The rule in one paragraph
+#: A sentence that begins with a plain name followed by `=`, `is` or `as` gives that name the value written on the right, and the name holds it from that sentence onwards. A line **without** a semicolon shows what it has made, in an *Out* line beneath it; a line **with** a semicolon makes the same value and shows nothing. A bare name on a line of its own shows the value it holds.
+
+#@ mc865u
+#: ## 1. Three spellings of one sentence
+#: The words `=`, `is` and `as` mean the same when they stand at the head of a sentence: each gives the name on the left the value on the right. The choice is one of style. `is` reads best in prose, and it is the word the books use when the right-hand side is itself an equation (chapter 4), so that no line ever shows two signs of equality.
+
+#@ s62apd
+step 1 (three spellings of one sentence):
+  a = 3
+  b is a + 4    # Out: 7
+  c as b × 2    # Out: 14
+  c    # Out: 14
+
+#@ dsqr94
+#: ## 2. The semicolon: making without showing
+#: A semicolon at the end of a sentence silences it. The value is made and named exactly as before; only the Out line is withheld. A notebook may therefore prepare its quantities quietly and show only the result it wishes the reader to see.
+#: One exception stands at present, and is recorded as a fault: a name given a **plain number**, such as `a = 3`, shows nothing even without a semicolon. A name given anything worked out, such as `b is a + 4`, shows its value as the rule says.
+
+#@ jpajhu
+step 2 (the semicolon):
+  long = 2.5;
+  broad = 4;
+  floor_space = long × broad;
+  floor_space    # Out: 10.0
+
+#@ wpmabg
+#: ## 3. A bare name, and a bare expression
+#: A name alone on a line shows its value. So does any expression written alone, without a name: Free Form works it out and shows it, but keeps no name for it.
+
+#@ z7a2k4
+step 3 (a bare name and a bare expression):
+  floor_space    # Out: 10.0
+  floor_space / 2 + 1    # Out: 6.0
+  2^10    # Out: 1024
+
+#@ hwwgn4
+#: ## 4. Numbers, words and truth
+#: The plain values of the language are numbers (whole, decimal or fractional), words in quotation marks, and the two truth values `true` and `false`, which chapter 4 makes from comparisons. A whole number divided by a whole number gives a decimal. The constant π is known by name, and the sign ° turns degrees into radians: `90°` is a right angle.
+
+#@ kacj28
+step 4 (numbers, words and truth):
+  n = 7
+  half = 1/2    # Out: 0.5
+  greeting = "good morning"    # Out: good morning
+  right = 90°    # Out: 1.5707963268
+  circle = 2 π    # Out: 6.2831853072
+
+#@ g7ed3q
+#: ## 5. A new value for an old name
+#: A name may be given a new value at any later sentence; from that sentence onwards it holds the new one. Values made earlier from the old one are not changed, for they were worked out when their own sentences were read.
+#: Choose names that are not already words of the language. `area`, `volume`, `disc` and `box`, for instance, are the language's own functions, and `width` and `height` are words of its shape sentences; a notebook that names a value `area` finds the function, not its value, when it next writes `area`.
+
+#@ ztby3y
+step 5 (a name given a new value):
+  r = 2;
+  round_space = π r^2    # Out: 12.5663706144
+  r = 3;
+  round_space    # Out: 12.5663706144
+  π r^2    # Out: 28.2743338823
+
+#@ y73ngu
+#: ## 6. The sign `:=` today
+#: In the design of the symbolic core (chapter 5), `x := e` is a *delayed* naming: e is kept unworked and worked afresh at each use. In ordinary sentences it is, as yet, a fourth spelling of `=`, worked out at once. The choice between the two meanings is still open; until then, write `=` in ordinary sentences and keep `:=` for symbolic steps, where it is truly delayed.
+
+#@ 2fwcvf
+step 6 (:= in an ordinary sentence):
+  k := 5    # Out: 5
+  k + 1    # Out: 6

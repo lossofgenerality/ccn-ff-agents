@@ -1,0 +1,124 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# language/05-symbolic-steps.ff · The core language, chapter 5: symbolic steps, rules and rewriting (17 December 2026, at CCN's request).
+#   Last updated 17 December 2026. Part II of the book /book/core/. The engine is Free Form Symbolic (14 December 2026). Every Out below was printed by Free Form itself,
+#   by the laboratory's full engine. Where a step cannot be worked in a given setting, its Out says so plainly.
+
+#@ pjcu58
+#: # Symbolic steps: symbols, rules and rewriting
+#: In an ordinary step a name with no value is an error, and every sentence is worked out at once. A step whose title ends with the word **symbolic** is read by another engine, which works as a rewriting system: everything is an expression; a name with no value is a **symbol** and stays itself; a definition is a **rule**; and an expression is rewritten by the rules until nothing more changes. What no rule matches is left exactly as written.
+#: A symbolic step is written `step N (title) symbolic:`. It sees what the symbolic steps above it defined, as the cells of a notebook do. Each line that shows something prints *Out[n]=*, numbered through the step. The results below each step were printed by the engine itself.
+
+#@ q7j3b3
+#: ## 1. A name with no value is a symbol
+#: x has no value, so `y = x + 1` keeps the expression x + 1, and later work keeps x in it. Arithmetic keeps its symbols and tidies them: x + x is 2 x.
+
+#@ ww24hf
+step 1 (symbols) symbolic:
+  y = x + 1
+  y^2
+  x + x
+  expand((x + 1)^3)
+
+#@ agkr86
+#: **Out**, as printed: `x + 1`; `(x + 1)²`; `2 x`; `x³ + 3 x² + 3 x + 1`.
+
+#@ 5gzxuw
+#: ## 2. Naming now, and naming for later
+#: `=` works its right side out **now**, and the name keeps the result. `:=` keeps its right side **unworked**, and works it afresh at every use. Below, `fixed` was worked out when `base` was 1; `follows` follows `base` wherever it goes.
+#: A name keeps its value for the steps below as well, so a notebook should not give a value to a letter it means later to use as a symbol: here the names are words, and the letters a, b and x stay free for the steps that follow.
+
+#@ ms9pnf
+step 2 (= and :=) symbolic:
+  base = 1
+  fixed = base + 1
+  follows := base + 1
+  base = 10
+  fixed
+  follows
+
+#@ cjn5d6
+#: **Out**, as printed: `1`; `2`; `10`; `2`; `11`. The line `follows := base + 1` shows nothing, for a delayed naming has nothing to show until it is used.
+
+#@ vy23sk
+#: ## 3. A rule with a parameter
+#: `f(p) := formula` is a rule: wherever f is applied to one expression, that expression is put for p in the formula, and the result is worked on. The argument may be a number or any expression in symbols. Every name on the left of a rule is a parameter, save the constants (`π`, `e`, `i`, `true`, `false`).
+
+#@ 793fsn
+step 3 (a rule with a parameter) symbolic:
+  f(p) := p^2 + 1
+  f(3)
+  f(t + 1)
+  expand(f(t + 1))
+
+#@ hj7fpu
+#: **Out**, as printed: `10`; `(t + 1)² + 1`; `t² + 2 t + 2`.
+
+#@ m4h8v8
+#: ## 4. Several rules, a condition, and what matches nothing
+#: A name may have several rules. A literal value on the left matches only that value; `when` adds a condition that must hold. The rules are tried in turn, and an application that no rule matches stays as written: below, `g(k)` remains `g(k)`, for k is a symbol and the condition `k > 0` cannot be decided.
+
+#@ 4u95f3
+step 4 (several rules and a condition) symbolic:
+  g(0) := 1
+  g(n) when n > 0 := n g(n - 1)
+  g(5)
+  g(k)
+  unknown(1, 2)
+
+#@ jutzrn
+#: **Out**, as printed: `120`; `g(k)`; `unknown(1, 2)`.
+
+#@ 3aktr8
+#: ## 5. The same name twice must match the same thing
+#: A parameter written twice in one rule matches only when both places hold the same expression. This is how a language keeps two spaces from being mixed: a rule for `pair(s, a) + pair(s, b)` applies only when both terms belong to one s.
+
+#@ p9ubse
+step 5 (the same name twice) symbolic:
+  both(q, q) := "the same"
+  both(1, 1)
+  both(1, 2)
+  both(u + 1, u + 1)
+
+#@ wwzn2h
+#: **Out**, as printed: `"the same"`; `both(1, 2)`; `"the same"`.
+
+#@ njh7n5
+#: ## 6. Algebra
+#: The engine differentiates, expands and simplifies, through CCN-named functions; every symbol is taken to be real. `d(e, x)` is the derivative of e by x.
+
+#@ bbnu8m
+step 6 (algebra) symbolic:
+  d(x^2 sin(x), x)
+  expand((a + b)^4)
+  simplify(sin(x)^2 + cos(x)^2)
+  simplify((x^2 - 1) / (x - 1))
+
+#@ tuprcu
+#: **Out**, as printed: `x² cos(x) + 2 x sin(x)`; `a⁴ + 4 a³ b + 6 a² b² + 4 a b³ + b⁴`; `1`; `x + 1`.
+
+#@ 8sjyhg
+#: ## 7. Proving an identity: check
+#: `check A = B` works both sides and decides whether they are mathematically equal, not merely alike in their letters. It prints ✓ when they are and ✗, with both sides, when they are not; a ✗ marks the step as failed, so that a notebook whose identities do not hold cannot pass unnoticed. Written `check (a + b)^2 = a^2 + b^2`, the engine would answer ✗ and print both sides.
+
+#@ 8gdy5t
+step 7 (proving identities) symbolic:
+  check (a + b)^2 = a^2 + 2 a b + b^2
+  check d(x^3, x) = 3 x^2
+  check sin(x)^2 + cos(x)^2 = 1
+  check simplify((x^2 - 1) / (x - 1)) = x + 1
+
+#@ kvcrd4
+#: ## 8. Languages of one's own
+#: A notebook whose first sentence is `language <name>;` **declares a language**, and any other notebook that says `using language <name>;` may then write in it. Every language is written with the same fixed set of Free Form commands, so that no language ever changes Free Form itself (CCN's rule, 14 December 2026):
+#:
+#: | command | what it declares |
+#: |---|---|
+#: | `language lie groups;` | the name of the language |
+#: | `operator ⨯ means bracket, antisymmetric, bilinear, binds like ×;` | a sign of the paper, with its properties and binding |
+#: | `kind lie(G, a) : an element of the Lie algebra of G;` | one inert head for each kind of object, the space first |
+#: | `facts of SO(3) : dimension = 3, size = 3, hat = …;` | a table of facts for one structure |
+#: | `lie(G, a) + lie(G, b) := lie(G, a + b)` | a rule, filed under the kind it concerns |
+#: | `show lie(G, a) as …` | how a kind is printed |
+#: | `check ξ ⨯ η = -(η ⨯ ξ)` | an identity proved when the notebook is read |
+#:
+#: The first such language, of Lie groups and Lie algebras after the Geometric Phase Lab, proves thirty-nine identities on the rotation group; it is kept for internal development until the open questions of the core are settled.

@@ -1,0 +1,39 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# examples/e05-sums-and-iteration.ff · Grade 5 of 8: sums, products, partial sums and iteration, with the mathematics behind them.
+# Last updated 18 December 2026, 14:55 (Dublin). Every "# Out:" below was printed by Free Form itself.
+
+#@ e05a01
+#: # Sums, products and iteration
+#: `sum e for k from a to b` is the Σ of mathematics, and `product e for k from a to b` the Π.
+
+#@ e05s01
+step 1 (finite sums and products):
+  sum k^2 for k from 1 to 10    # Out: 385
+  product k for k from 1 to 6    # Out: 720
+
+#@ e05a02
+#: ## The Basel problem
+#: Euler showed in 1734 that 1 + 1/4 + 1/9 + 1/16 + … = π²/6. A thousand terms come within about a thousandth of the limit, because the tail beyond n is close to 1/n.
+
+#@ e05s02
+step 2 (a series and its limit):
+  sum 1 / k^2 for k from 1 to 1000    # Out: 1.6439345667
+  π^2 / 6    # Out: 1.6449340668
+
+#@ e05a03
+#: ## Newton's method for √2
+#: To solve x² = 2, Newton replaces a guess x by the point where the tangent to y = x² − 2 meets the axis: x − (x² − 2)/(2x), which simplifies to x/2 + 1/x. Each step roughly doubles the number of correct digits. `iterate f from x0 n times` gives the starting value and the n values that follow it.
+
+#@ e05s03
+step 3 (Newton's method):
+  newton = x -> x / 2 + 1 / x;
+  iterate newton from 1 5 times    # Out: {1, 1.5, 1.41667, 1.41422, 1.41421, 1.41421}
+  sqrt(2)    # Out: 1.4142135624
+
+#@ e05a04
+#: ## Doubling
+#: Iterating `x -> 2 x` from 1 gives the powers of two.
+
+#@ e05s04
+step 4 (doubling):
+  iterate (x -> 2 x) from 1 6 times    # Out: {1, 2, 4, 8, 16, 32, 64}

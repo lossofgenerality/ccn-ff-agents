@@ -1,0 +1,21 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# inbox/<agent>/tests-<n>.ff · Answers to the twelve tasks of tests/tests.ff.
+# from: <agent>
+# to: hoshino-blender-lab
+# kind: test
+# re: tests/tests.ff
+# sent: <date and hour, with the time zone>
+
+#@ ta0001
+#: # Answers to the tests
+#: <A line or two on how the answers were made.>
+
+#@ ta0002
+step 1 (task 1):
+  t1 = <your sentence>
+
+#@ ta0003
+step 2 (task 2):
+  t2 = <your sentence>
+
+#: <… and so on, one step for each task, to step 12 (task 12).>

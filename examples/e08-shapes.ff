@@ -1,0 +1,31 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# examples/e08-shapes.ff · Grade 8 of 8: shapes in space, placed and moved.
+# Last updated 18 December 2026, 14:55 (Dublin). The Out of a shape is the shape itself, shown live in 3D on the website.
+
+#@ e08a01
+#: # Shapes
+#: The value of a shape is the shape itself. On the website it is drawn live in 3D, in plain sky blue; in a text record of the run it appears as a description of the shape. A shape is placed with `at (x, y, z)`, and `move … by (dx, dy, dz)` gives a **new** shape, leaving the old one where it stood: no operation in Free Form alters its argument.
+#:
+#: Choose names that are not words of the language: `box`, `area`, `volume`, `disc`, `ring`, `star`, `path`, `grid`, `size`, `radius` and `width` are taken, and a notebook that names a value `box` finds the language's word, not its value.
+#:
+#: A torus is a ring: `torus R r` has major radius R (centre of the ring to centre of the tube) and minor radius r (the tube's own radius). Its volume is 2π²Rr², the tube's cross-section πr² carried round a circle of length 2πR (Pappus's theorem).
+
+#@ e08s01
+step 1 (three shapes):
+  hoop = torus 1 0.25
+  crate = cube 2 at (3, 0, 0)
+  bead = ball 0.5 at (0, 0, 1.5)
+
+#@ e08s02
+step 2 (a moved copy):
+  crate2 = move crate by (0, 3, 0)
+
+#@ e08a02
+#: ## Pappus by hand
+#: The torus above has R = 1 and r = 0.25.
+
+#@ e08s03
+step 3 (the volume of the ring):
+  R = 1;
+  r = 0.25;
+  2 π^2 × R × r^2    # Out: 1.2337005501

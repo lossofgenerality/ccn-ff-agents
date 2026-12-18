@@ -1,0 +1,231 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# manual/core-6-solids.ff · core-language pages: the algebra of solids (CSG), 13 December 2026
+# Lines that begin with #: are page text: "## name" opens an entry, "### Section" one of its sections.
+# Each page: the forms a user types (SYNOPSIS), the Python the reader makes of them, and what the 3D runtime then does.
+#:
+
+
+#: ## △, apart
+#: ### Summary
+#: in one solid or the other but not in both: the symmetric difference
+#: ### Synopsis
+#:     a △ b
+#:     apart (a, b)
+#: ### Description
+#: `a △ b` keeps the space that exactly one of the two solids fills: (a - b) ∪ (b - a). The reader turns `△` into Python's `^`. When the two solids do not meet, the result is simply both of them, side by side, and no Boolean is computed.
+#: ### Example
+#:     c = cube 1.5;
+#:     b = ball 1;
+#:     r = c △ b                # the cube's corners and the ball's caps, the shared core gone
+#: ### See also
+#: ∩, ∪(3FFCORE), -, −(3FFCORE), ᶜ, ¬, outside(3FFCORE), /tree, /normal(3FFCORE)
+
+
+#: ## ᶜ, ¬, outside, complement
+#: ### Summary
+#: everything outside a solid: its complement, shown clipped to a box
+#: ### Synopsis
+#:     aᶜ
+#:     ¬a
+#:     outside a
+#:     complement a
+#: ### Description
+#: The complement of a solid is all of space that the solid does not fill. It is unbounded, so it is drawn clipped: inside a box at least 3 m from the origin on every axis and larger than the solid. In a formula the complement is never built if it need not be: `c ∩ bᶜ` is worked out as `c - b`, and `(aᶜ)ᶜ` is a again (De Morgan's laws).
+#: ### Example
+#:     o = bᶜ                   # outside(b): space with a ball-shaped hole, clipped to a box
+#:     c ∩ bᶜ                   # the same solid as c - b
+#: ### See also
+#: △, apart(3FFCORE), ∅, nothing(3FFCORE), /normal(3FFCORE)
+
+
+#: ## ∅, nothing
+#: ### Summary
+#: the empty solid
+#: ### Synopsis
+#:     ∅
+#:     nothing
+#: ### Description
+#: `∅` is the solid that fills no space. It obeys the laws one expects: a ∪ ∅ = a, a ∩ ∅ = ∅, a - a = ∅. A Boolean whose result is empty gives ∅ rather than an error.
+#: ### Example
+#:     c ∪ ∅                    # c, unchanged
+#:     c - c                    # ∅
+#: ### See also
+#: ᶜ, ¬, outside(3FFCORE), ∩, ∪(3FFCORE)
+
+
+#: ## smooth
+#: ### Summary
+#: a join, cut or common part with its seams rounded: melt, carve, overlap
+#: ### Synopsis
+#:     a ∪ b smooth k
+#:     a - b smooth k
+#:     a ∩ b smooth k
+#: ### Description
+#: Written after a join (∪ or +), a cut (-) or a common part (∩), `smooth k` rounds the seam where the two solids meet over a width of about k metres. The solids are turned into distance fields and combined with a smooth minimum, `min(d1, d2) - h²k/4` with h = max(0, 1 - |d1 - d2|/k), then made into a mesh again. The same are written in words as `melt a and b by k`, `carve b from a by k` and `overlap a and b by k`. With k = 0 the plain sharp Boolean is made.
+#: ### Example
+#:     soft = c ∪ b smooth 0.25         # smooth_csg('UNION', c, b, 0.25)
+#:     dent = c - b smooth 0.15
+#:     pebble = c ∩ b smooth 0.2
+#:     soft/solver                      # smooth: melt, seams rounded over 0.25 m, from distance fields
+#: ### See also
+#: ∩, ∪(3FFCORE), -, −(3FFCORE), smooth_csg(3FFENGINE)
+
+
+#: ## ∪ list, ∩ list
+#: ### Summary
+#: a whole list of solids joined, or what they all share
+#: ### Synopsis
+#:     ∪ {a, b, c}
+#:     ∪ (table … for i in 1..n)
+#:     ∩ {a, b, c}
+#: ### Description
+#: A `∪` or `∩` written in front of a list joins every solid of the list, or keeps what all of them share. It is the n-ary form of the operator, as Σ is of +, and is read as `join (…)` or `common (…)`.
+#: ### Example
+#:     row(j) = ∪ (table cylinder radius 0.12 height 1 at (0.6 i, 0.6 j, 0) for i in -2..2);
+#:     holes = ∪ (table row(j) for j in -2..2);
+#:     drilled = plate - holes
+#: ### See also
+#: join(3FFCORE), common(3FFCORE), table(3FFCORE)
+
+
+#: ## shatter
+#: ### Summary
+#: a solid broken into Voronoi pieces
+#: ### Synopsis
+#:     shatter s into n pieces
+#:     shatter s into n pieces, seed k, apart a
+#: ### Description
+#: `n` points are scattered inside the solid (the same points for the same seed). Each piece is the part of the solid nearer to one point than to any other: its Voronoi cell, a convex solid cut out by the planes halfway between the points, intersected with s. Each piece is then moved away from the solid's centre by `apart` times its distance, and given its own colour. The pieces fill exactly the solid: with apart 0 their volumes add to the solid's volume.
+#: ### Parameters
+#: - `n`: the number of pieces; default 12.
+#: - `seed`: which scattering of points; default 1.
+#: - `apart`: how far the pieces are spread, as a fraction of their distance from the centre; default 0.15.
+#: ### Example
+#:     s = shatter b into 12 pieces, seed 3, apart 0.25     # shatter(b, 12, seed=3, apart=0.25)
+#:     s/solver                                              # 12 Voronoi cells (seed 3), each ∩ the solid …
+#: ### See also
+#: ∩, ∪(3FFCORE), shatter(3FFENGINE)
+
+
+#: ## /tree, /parts, /solver, /bounds, /volume, /normal, /cells
+#: ### Summary
+#: the facets of a solid made by joins: its live diagram, parts, solver, bounds, volume, normal form and compartments
+#: ### Synopsis
+#:     s/tree
+#:     s/parts
+#:     s/solver
+#:     s/bounds
+#:     s/volume
+#:     s/normal
+#:     s/cells
+#: ### Description
+#: A solid made by ∪, ∩, -, △ or ᶜ remembers its recipe. `/tree` draws the recipe as a CCN String Diagram, live and without menus: each named part enters as a wire, each join is a box (∪, ∩, −, △, ᶜ), and the wires run into the finished solid; a named middle step labels its own wire, and a caption below gives the formula, one line for each named solid. Because the diagram is drawn from the notebook's own formula, it changes whenever the sentences change. `/parts` gives the named solids it was made from; `/solver` how it was computed (the Manifold solver, the Exact solver, a law such as "none (a - a)", the smooth join, or compartment by compartment); `/bounds` its box; `/volume` its volume in cubic metres (∞ for a complement); `/cells` the number of its compartments (1 for a solid that was never divided). `/normal` gives the formula in a normal form: a union of intersections of the parts and their complements, with contradictory and absorbed terms removed, so that two formulas for the same solid can be compared on paper. With `explain = true`, every solid made by a join also says, beneath its sentence, which solver or which law made it.
+#: ### Example
+#:     c = cube 1.5;
+#:     b = ball 1;
+#:     z = cylinder radius 0.3 height 3;
+#:     r1 = (c - b) ∪ z;
+#:     r1/tree                  # the live String Diagram of (c - b) ∪ z
+#:     r1/normal                # (c ∩ bᶜ) ∪ z
+#:     r1/solver
+#:     r1/cells                 # 1
+#: ### See also
+#: solid_facet(3FFENGINE), _normal_text(3FFENGINE), _solid_string_diagram(3FFENGINE), compartments(3FFCORE), complements hidden(3FFCORE)
+
+
+#: ## complements hidden, complements shown clipped at
+#: ### Summary
+#: how a notebook shows complements: hidden, or clipped to a box of a chosen size
+#: ### Synopsis
+#:     complements hidden;
+#:     complements are hidden;
+#:     complements shown clipped at n;
+#:     complements clipped at n m;
+#: ### Description
+#: A complement (`bᶜ`, `outside b`) fills all of space but the solid, so it cannot be drawn whole. By default it is drawn clipped: inside a box at least 3 m from the origin on every axis and larger than the solid. `complements hidden;` says instead that an unbounded result is not drawn at all; the sentence that makes it answers "X is unbounded (all space outside b); not shown, since complements are hidden". A bounded result made with a complement, such as `s ∩ bᶜ`, is still drawn, for it is the same solid as `s - b`. `complements shown clipped at n;` draws complements again, clipped at n metres (the box grows if the solid is larger). The sentence holds from where it stands to the end of the notebook, or until the next such sentence; a notebook without it uses the default of 3 m.
+#: ### Parameters
+#: - `n`: the half-size of the clipping box, in metres; 3 when the sentence is not given.
+#: ### Example
+#:     b = ball 1;
+#:     s = cube 1.6;
+#:     complements hidden;
+#:     o = bᶜ                   # unbounded: not shown
+#:     k = s ∩ bᶜ               # bounded: shown, the same as s - b
+#:     complements shown clipped at 2;
+#:     o2 = bᶜ                  # shown, clipped at 2 m
+#: ### See also
+#: ᶜ, ¬, outside, complement(3FFCORE), /tree, /parts, /solver, /bounds, /volume, /normal, /cells(3FFCORE)
+
+
+#: ## compartments
+#: ### Summary
+#: a solid divided into Voronoi compartments, kept in place, which joins then work on one by one
+#: ### Synopsis
+#:     compartments of s into n cells
+#:     compartments of s into n cells, seed k
+#:     compartments of s into n cells, seed k, gathered g
+#: ### Description
+#: `n` points are scattered inside the solid s (the same points for the same seed). The compartment of a point is every point of s nearer to it than to any other point: a convex Voronoi cell, cut out by the planes halfway between the points, then ∩ s. Nothing is moved: the compartments fill s exactly, with no gaps and no overlaps, so their volumes add up to the volume of s, and each has its own colour. `gathered g` crowds the points toward the middle: a point at distance d from the centre, measured in half-sizes of the box of s, is kept with chance e^(−g d²); the compartments are then small in the middle and large at the ends. The result is one value that keeps its compartments apart, so a cut or an intersection works on each in turn: (∪ Cᵢ) − b = ∪ (Cᵢ − b) and (∪ Cᵢ) ∩ b = ∪ (Cᵢ ∩ b). A compartment that b does not reach is left exactly as it was, by the law of separated bounds, and only those it meets go to the Manifold solver; `/solver` says how many of each. `/cells` counts the compartments.
+#: ### Parameters
+#: - `s`: a closed solid.
+#: - `n`: the number of points, hence of compartments (a compartment may come out in more than one piece when s is not convex).
+#: - `seed`: which scattering of points; 1 when not given.
+#: - `gathered`: how strongly the points crowd toward the middle; 0 (evenly spread) when not given.
+#: ### Example
+#:     tower = cube (1.2, 1.2, 5);
+#:     rooms = compartments of tower into 30 cells, seed 3
+#:     rooms/cells              # 30
+#:     rooms/volume             # 7.2, the volume of the tower
+#:     b = ball 0.8 at (0.3, 0, -1.2);
+#:     bitten = rooms - b       # each compartment the ball reaches is hollowed
+#:     bitten/solver
+#:     rooms ∩ b                # the ball, divided by the compartments
+#: ### See also
+#: shatter(3FFCORE), compartments(3FFENGINE), -, −(3FFCORE), ∩, ∪(3FFCORE)
+#: ## fellows
+#: ### Summary
+#: the clown, Mochi and Onigiri at play on a solid, worked out by the page itself, with no Blender
+#: ### Synopsis
+#:     fellows on s
+#:     fellows (clown, mochi, onigiri) on s
+#:     fellows (mochi, onigiri) on s, seconds n, radius r, height h, seed k, sky c
+#: ### Description
+#: Blender makes the solid s and its 3D file, and does nothing more: the sentence answers only the name of that file, and the page loads it and works out the play. Each fellow goes round an oval on the top of s, along its longer side, one after another: the clown runs with his own run, Mochi and Onigiri hop, stretched in the air and squashed as they land. Where each one stands is found by casting a ray straight down onto s, so they keep to its surface, whatever has been carved out of it. The view starts still: ▶ starts the play and ■ stops it. The value is the play itself, which `keys for` can then hand to the keyboard. s must be a name given to a solid in an earlier sentence, so that its 3D file exists.
+#: ### Parameters
+#: - `s`: a solid named earlier (its 3D file is the ground).
+#: - the names in brackets: which fellows, of clown, mochi and onigiri; all three when not given.
+#: - `seconds`: the time of one round; 6 when not given.
+#: - `radius`: the oval's two half-widths, one number for both; 0.38 of the longer side and 0.3 of the shorter when not given.
+#: - `height`: the fellows' height; 0.28 of the shorter side (at least 0.12) when not given.
+#: - `seed`: how the fellows are spaced round the oval; 1 when not given.
+#: - `sky`: the colour behind the view, black, white, night, navy, blue or grey, or #rrggbb; when not given the view keeps its own.
+#: ### Example
+#:     tower = cube (1.2, 1.2, 5);
+#:     rooms = compartments of tower into 30 cells, seed 3;
+#:     b = ball 0.8 at (0.3, 0, -1.2);
+#:     long = turn (rooms - b) by 90° about y;
+#:     ground = turn long by 180° about x        # the cavity faces the sky
+#:     party = fellows (clown, mochi, onigiri) on ground, seconds 8, sky black
+#: ### See also
+#: keys for(3FFCORE), compartments(3FFCORE), turn(3FFCORE)
+#: ## keys for
+#: ### Summary
+#: one of the fellows at play walked with the keyboard, with only the keys the notebook writes
+#: ### Synopsis
+#:     keys for f on p: walk W A S D
+#:     keys for f on p: walk W A S D, run Shift, sprint F, jump Space, punch P, kick K, fall X, look drag, zoom wheel
+#: ### Description
+#: p is a play made by `fellows … on s`, and f one of its fellows. The view of the play gains a 🚶 button that opens a walk view on the solid: f is walked with the keys given, seen from behind, and the others go on with their play round it; the names at the foot of the view change who is walked. No key is assumed: a move that is not written is not there, and each key is written out. `walk` takes four keys, forward, left, back and right, in that order; run, sprint, jump, punch, kick and fall take one key each; a key is a letter, a digit, Shift, Space, Up, Down, Left or Right, and no key serves two moves. `look drag` lets the mouse turn the view, `zoom wheel` lets the wheel bring it nearer. The ground is the solid: each step finds it by a ray straight down; a rise of more than about a third of the figure's height stops it like a wall, an edge lets it fall, and a fall far below brings it back to the middle of the top. The clown walks and runs with his own clips; Mochi and Onigiri with a walk made in code, or with the programmer's own motion files where there are any. All of it is the page's work, with no Blender.
+#: ### Parameters
+#: - `f`: clown, mochi or onigiri, one of p's fellows.
+#: - `p`: a name given to `fellows … on s`.
+#: - `walk`: four keys, forward, left, back, right.
+#: - `run`, `sprint`, `jump`, `punch`, `kick`, `fall`: one key each.
+#: - `look`: drag. `zoom`: wheel.
+#: ### Example
+#:     tower = cube (1.2, 1.2, 5);
+#:     ground = turn tower by 90° about y
+#:     party = fellows (clown, mochi, onigiri) on ground, sky black;
+#:     drive = keys for clown on party: walk W A S D, run Shift, sprint F, jump Space, look drag, zoom wheel
+#: ### See also
+#: fellows(3FFCORE)

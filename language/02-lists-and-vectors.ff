@@ -1,0 +1,89 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# language/02-lists-and-vectors.ff · The core language, chapter 2: lists, vectors and the forgetful map (17 December 2026, at CCN's request).
+#   Last updated 17 December 2026. Part I of the book /book/core/. Every Out below was printed by Free Form itself.
+
+#@ ft3hn4
+#: # Lists, vectors and the forgetful map
+#: Free Form keeps two kinds of sequence, and keeps them apart on purpose. A **list**, written in curly brackets `{3, 1, 4}`, is a plain row of values, to be sorted, counted and summed. A **vector**, written in round brackets `(1, 2, 3)`, is a point or a direction in space: it has a dimension, and is moved and turned as geometry. A vector becomes a list only by one explicit step, the **forgetful map** `forget`, which drops its geometric structure and says so (CCN's rule, 11 December 2026).
+
+#@ a7tfgt
+#: ## 1. A list and its entries
+#: A list is written with curly brackets and its entries are counted **from 1**. `xs[i]` is the i-th entry; several indices in a row go deeper into a list of lists.
+
+#@ qeaqbr
+step 1 (a list and its entries):
+  xs = {3, 1, 4, 1, 5, 9, 2, 6}    # Out: {3, 1, 4, 1, 5, 9, 2, 6}
+  xs[1]    # Out: 3
+  xs[3]    # Out: 4
+  length(xs)    # Out: 8
+  first(xs)    # Out: 3
+  last(xs)    # Out: 6
+  grid = {{1, 2}, {3, 4}}    # Out: {{1, 2}, {3, 4}}
+  grid[2][1]    # Out: 3
+
+#@ 5bnxw8
+#: ## 2. Working on a whole list
+#: The list words take a list and give a new one, or a single value; the list itself is never changed.
+
+#@ tzvnre
+step 2 (working on a whole list):
+  sort(xs)    # Out: {1, 1, 2, 3, 4, 5, 6, 9}
+  reverse(xs)    # Out: {6, 2, 9, 5, 1, 4, 1, 3}
+  sum(xs)    # Out: 31
+  max(xs)    # Out: 9
+  min(xs)    # Out: 1
+  count(xs)    # Out: 8
+  count(xs, 1)    # Out: 2
+  partial sums of xs    # Out: {3, 4, 8, 9, 14, 23, 25, 31}
+
+#@ n7ksfk
+#: ## 3. Ranges
+#: `a..b` is the list of numbers from a to b, a step of 1 apart, both ends included. Either end may be a name.
+
+#@ pfd8pn
+step 3 (ranges):
+  1..6    # Out: {1, 2, 3, 4, 5, 6}
+  n = 4;
+  1..n    # Out: {1, 2, 3, 4}
+
+#@ vkagny
+#: ## 4. Tables: a list made by a rule
+#: `table e for v in list` is the list of the values of e, one for each v. The variable may run over a range or over any list, and a closing `if` keeps only the entries for which a condition holds. A table may make vectors as readily as numbers.
+
+#@ vcu3a2
+step 4 (tables):
+  table k^2 for k in 1..6    # Out: {1, 4, 9, 16, 25, 36}
+  table k for k in 1..20 if k mod 3 = 0    # Out: {3, 6, 9, 12, 15, 18}
+  table (k, k^2) for k in 1..4    # Out: {(1, 1), (2, 4), (3, 9), (4, 16)}
+  table 2 x for x in xs    # Out: {6, 2, 8, 2, 10, 18, 4, 12}
+
+#@ rwve7d
+#: ## 5. A list of lists as a matrix
+#: `// ⊞` (also `// matrix form`) shows a list of lists as rows and columns. The value is unchanged; only its showing differs.
+
+#@ hzhr5w
+step 5 (a matrix):
+  m = {{2, 0, 1}, {1, 3, 0}, {0, 1, 4}}    # Out: {{2, 0, 1}, {1, 3, 0}, {0, 1, 4}}
+  m // ⊞    # Out: matrix: [["2", "0", "1"], ["1", "3", "0"], ["0", "1", "4"]]
+
+#@ y64huk
+#: ## 6. Vectors
+#: A vector is written in round brackets with commas. `(1, 2, 3)` is a vector of three entries; `(5,)`, with its trailing comma, is a vector of one; `(5)`, without the comma, is simply the number 5, brackets being only grouping.
+#: Vectors are moved, turned and scaled as geometry by the shape sentences. Their arithmetic written with `+` and a number in front is, at present, a fault in the browser's engine: `v + (1, 1, 1)` joins the two vectors end to end and `2 v` repeats v, as Python's tuples do. It is recorded for mending and is not shown here.
+
+#@ 3a9mqb
+step 6 (vectors):
+  v = (1, 2, 3)    # Out: (1, 2, 3)
+  w = (5,)    # Out: vector (5)
+  plain = (5)    # Out: 5
+  length(v)    # Out: 3
+
+#@ g89bw7
+#: ## 7. The forgetful map
+#: `forget(v)`, also written `v as a list`, turns a vector into a list of its entries. It is the **only** passage from vector to list, so that no step of a notebook silently drops the structure of a point; each use is recorded in the run's log. The list words of section 2 accept a vector only by passing it through `forget` by name.
+
+#@ e328b7
+step 7 (the forgetful map):
+  forget(v)    # Out: {1, 2, 3}
+  v as a list    # Out: {1, 2, 3}
+  sum(v)    # Out: 6

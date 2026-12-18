@@ -1,0 +1,1593 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# manual/core-2-objects.ff · the core language (3ffcore), part 2: the objects a notebook makes, the keywords and the facets
+# One page may cover several spellings.
+# Lines that begin with #: are page text: "## name" opens an entry, "### Section" one of its sections.
+
+
+#: ## point
+#: ### Summary
+#: a place in space, three coordinates in metres
+#: ### Synopsis
+#:     p = point (x, y, z)
+#:     point (x, y)
+#:     (x, y, z)
+#: ### Description
+#: `point (1, 2, 3)` becomes the Python call `point(1, 2, 3)`, which makes a `Point`: a vector of three floating-point coordinates, x, y and z, in metres, z up. With two coordinates z is 0. A single argument that is itself a pair or a triple is unpacked, so `point ((1, 2, 3))` is the same point.
+#:
+#: A point is a value, not a scene object: nothing is drawn, and Out shows its coordinates. Points may be added to and subtracted from each other, multiplied by a number, and added to a 3D value (which moves the value by the point). They are the arguments of `line`, `curve`, `polygon`, `hull` and the control-point curves, and the places given with `at`.
+#:
+#: A bracket with commas, `(1, 2, 3)`, is a vector and is accepted wherever a point is; `point` only says so explicitly.
+#: ### Parameters
+#: - `x, y, z`: the coordinates, numbers in metres; `z` may be left out and is then 0.
+#: ### Return value
+#: A `Point`, shown as its three coordinates.
+#: ### Errors and messages
+#: A point takes no keywords: `point (1, 2, 3) at (0, 0, 1)` stops the run with a Python `TypeError`.
+#: ### Example
+#:     p = point (1, 2, 3)          # forms/points.ff; Python: point(1, 2, 3)
+#:     q is point (0, 0, 0);
+#:     q                            # Out: (0, 0, 0)
+#: ### See also
+#: line(3FFCORE), curve(3FFCORE), at(3FFCORE), (x,)(3FFCORE), move(3FFCORE), Point(3FFENGINE)
+
+#: ## line
+#: ### Summary
+#: a straight path through two or more points, drawn as a thin tube
+#: ### Synopsis
+#:     l = line (p, q, ...)
+#:     line ({p, q, ...})
+#:     a line from p to q
+#:     line from a to b to c
+#:     the segment between p and q
+#:     a path from a then b then c
+#:     Line[{p, q, ...}]
+#: ### Description
+#: A line (a segment) goes straight from its first point to its last, through every point between: it has two ends. Every phrasing above becomes `line(p, q, …)`; the English forms are read by the reader's `line_english` before the plain form.
+#:
+#: The engine joins the points by straight spans and draws them as a round tube of radius 0.02 times the span of the points (the largest distance between any two of them), but never thinner than 0.015 m. The tube is a mesh; its sides are shaded smooth and its end caps flat. A path that ends where it starts is closed into one loop. The points of the path are kept on the object (`ff_path`), so that `copy … along` and `sweep … along` can follow it.
+#:
+#: `the line through p and q` is not a segment: as in school geometry it is the infinite line (see `half_line, infinite_line`).
+#: ### Parameters
+#: - `p, q, …`: the points, each a `point`, a vector `(x, y, z)` or a name; or one list of points.
+#: - `at`: a place for the line's origin; left out, the points stand where they are.
+#: ### Return value
+#: A 3D value: the tube, shown live in 3D.
+#: ### Example
+#:     l = line (q, p)                                          # forms/points.ff
+#:     zigzag = line ((0, 0, 0), (1, 0, 1), (2, 0, 0), (3, 0, 1))
+#:     s1 = a line from p to q                                  # forms/lines.ff: line(p, q)
+#:     s3 = line from (0, 0, 0) to (1, 0, 1) to (2, 0, 0)
+#: ### See also
+#: curve(3FFCORE), half_line(3FFCORE), point(3FFCORE), polygon(3FFCORE), copy(3FFCORE), sweep(3FFCORE), line_english(3FFREADER)
+
+#: ## half_line, infinite_line
+#: ### Summary
+#: a ray from a point, and a line endless both ways, drawn 5 m out from their point
+#: ### Synopsis
+#:     a ray from p through q
+#:     a half line starting at p towards q
+#:     a ray from p in the direction v
+#:     half-line from p along v
+#:     the line through p and q
+#:     an infinite line through p and q
+#:     the straight line through p in the direction v
+#:     a line through p parallel to v
+#:     HalfLine[{p, q}]
+#:     HalfLine[p, v]
+#:     InfiniteLine[{p, q}]
+#:     InfiniteLine[p, v]
+#: ### Description
+#: A half-line (a ray) is the set of points p + s v for s ≥ 0: it starts at p and goes on for ever one way. An infinite line is p + s v for every s. Each is given by two points (the direction from the first to the second) or by a point and a direction. The reader's `line_english` turns each phrasing into `half_line(p, q)`, `half_line(p, direction=v)`, `infinite_line(p, q)` or `infinite_line(p, direction=v)`. In the Module Form braces mean two points and two bare arguments mean a point and a direction.
+#:
+#: The endless lines cannot be drawn whole, so the engine draws them 5 m (`REACH`) from their point: the half-line from p to p + 5 v with a small ball at its start, the infinite line from p − 5 v to p + 5 v. Neither has arrowheads (the owner's rule of 10 December 2026). The tube is 0.012 × 5 m thick for a ray and 0.024 × 5 m for an infinite line, so both look equally thin for their length. The point and the unit direction are kept on the object.
+#: ### Parameters
+#: - `p`: the start (a ray) or a point on the line.
+#: - `q`: a second point; the direction is from p to q.
+#: - `direction`: a direction vector, in place of q.
+#: - `reach`: how far to draw, in metres; default 5. Not reachable from a sentence.
+#: ### Return value
+#: A 3D value: the drawn ray or line.
+#: ### Errors and messages
+#: - `a line needs two different points, or a direction that is not zero`: p and q are the same, or the direction is zero.
+#: ### Notes
+#: These forms are read by pattern, not through the PRIMITIVES table; their Python names are not words of the language.
+#: ### Example
+#:     h1 = a ray from p through q                  # forms/lines.ff: half_line(p, q)
+#:     i3 = the straight line through p in the direction (1, 1, 0)
+#:     m6 = InfiniteLine[p, (1, 0, 0)]              # infinite_line(p, direction=Vec(1, 0, 0))
+#: ### See also
+#: line(3FFCORE), half_plane(3FFCORE), point(3FFCORE), line_english(3FFREADER)
+
+#: ## curve
+#: ### Summary
+#: a smooth path through the points, drawn as a thin tube
+#: ### Synopsis
+#:     s = curve (p, q, r, ...)
+#:     curve ({p, q, r, ...})
+#: ### Description
+#: `curve` goes smoothly through every point it is given, in order. The engine samples a Catmull-Rom spline through the points, 16 samples to each span between neighbours, and draws the result as a tube, as `line` does: radius 0.02 times the span of the points, at least 0.015 m. With fewer than three points the curve is the straight line between them. The sampled path is kept on the object for `copy … along` and `sweep … along`.
+#:
+#: A curve passes through its points; a Bézier or B-spline curve is only pulled towards them (see `bezier`, `bspline`).
+#: ### Parameters
+#: - `p, q, r, …`: the points, or one list of points.
+#: - `at`: a place for the curve's origin; left out, it stands where its points are.
+#: ### Return value
+#: A 3D value: the tube.
+#: ### Example
+#:     wave = curve ((0, 0, 0), (1, 0, 1), (2, 0, 0), (3, 0, 1))      # forms/points.ff
+#: ### See also
+#: line(3FFCORE), bezier(3FFCORE), bspline(3FFCORE), parametric(3FFCORE), sweep(3FFCORE)
+
+#: ## plane
+#: ### Summary
+#: a flat rectangle of a width and a depth, on the ground, centred on its place
+#: ### Synopsis
+#:     pl = plane (a, b)
+#:     plane a
+#:     plane size a
+#:     plane (a, b) at (x, y, z)
+#: ### Description
+#: `plane (2, 3)` is a flat rectangle 2 m along x and 3 m along y, lying in z = 0 and centred on the origin (or on its place). It is one four-sided face with no thickness. With one number it is a square.
+#:
+#: The English sentences `the plane through p, q and r`, `the plane through p perpendicular to n` and the like are not this rectangle: they make the infinite plane (see `half_plane, infinite_plane`). `plane (2, 3)` is unchanged by them (specification 4.15).
+#: ### Parameters
+#: - `a`: the size along x, in metres; default 2.
+#: - `b`: the size along y; left out, the same as a.
+#: - `size`: in place of a (b still defaults to it).
+#: - `at`: the centre; default the origin.
+#: ### Return value
+#: A 3D value: the rectangle.
+#: ### Example
+#:     pl = plane (2, 3)          # forms/flat.ff; Python: plane(2, 3)
+#: ### See also
+#: disc(3FFCORE), polygon(3FFCORE), half_plane(3FFCORE), size(3FFCORE), at(3FFCORE)
+
+#: ## half_plane, infinite_plane
+#: ### Summary
+#: a plane endless every way, and a half-plane bounded by a line, drawn 5 m out from their point
+#: ### Synopsis
+#:     the plane through p, q and r
+#:     the plane through p spanned by u and v
+#:     the plane through p perpendicular to n
+#:     the plane through p with normal n
+#:     a half plane bounded by the line through p and q towards w
+#:     a half plane bounded by the line through p in the direction v towards w
+#:     InfinitePlane[{p, q, r}]
+#:     InfinitePlane[p, {u, v}]
+#:     HalfPlane[{p, q}, w]
+#:     HalfPlane[p, v, w]
+#: ### Description
+#: The infinite plane goes on for ever every way. It is given by three points, by a point and two directions that span it, or by a point and a normal. The half-plane has one straight edge, the line through p and q (or through p in the direction v), and goes on for ever on one side, the side `towards` w. The reader's `plane_english` turns each phrasing into `infinite_plane(…)` or `half_plane(…)`.
+#:
+#: Each is drawn as a square (or, for the half-plane, a rectangle) reaching 5 m (`REACH`) from p, one flat face. The point, the normal or edge direction, and the side are kept on the object.
+#: ### Parameters
+#: - `p, q, r`: points on the plane, or on the half-plane's edge.
+#: - `spans`: two directions in the plane, in place of q and r.
+#: - `normal`: the plane's normal, in place of q and r.
+#: - `direction`: the half-plane's edge direction, in place of q.
+#: - `towards`: a point or direction on the half-plane's side.
+#: - `reach`: how far to draw; default 5 m. Not reachable from a sentence.
+#: ### Return value
+#: A 3D value: the drawn plane.
+#: ### Errors and messages
+#: - `these points (or directions) lie on one line: they do not make a plane`: the three points are collinear, or the two directions parallel.
+#: - `a plane's normal cannot be zero`.
+#: - `a half-plane's edge needs two different points, or a direction`.
+#: - `'towards' must point away from the edge, not along it`.
+#: ### Notes
+#: Read by pattern, not through the PRIMITIVES table. Specification 4.15.
+#: ### Example
+#:     pl = the plane through p, q and r            # infinite_plane(p, q, r)
+#:     hp = a half plane bounded by the line through p and q towards w
+#: ### See also
+#: plane(3FFCORE), triangle(3FFCORE), half_line(3FFCORE), plane_english(3FFREADER)
+
+#: ## triangle
+#: ### Summary
+#: the flat triangle with three corners
+#: ### Synopsis
+#:     a triangle with corners p, q and r
+#:     the triangle joining p, q and r
+#:     triangle p q r
+#:     Triangle[{p, q, r}]
+#: ### Description
+#: A triangle is one flat face with three corners. The reader's `plane_english` turns the English and the Module Form into `triangle(p, q, r)`. For more corners use `polygon`.
+#: ### Parameters
+#: - `p, q, r`: the corners.
+#: - `at`: a place for its origin.
+#: ### Return value
+#: A 3D value: the triangle.
+#: ### Errors and messages
+#: - `a triangle has three corners`: not three points.
+#: ### Example
+#:     t = a triangle with corners (0, 0, 0), (1, 0, 0) and (0, 1, 0)
+#: ### See also
+#: polygon(3FFCORE), half_plane(3FFCORE), plane_english(3FFREADER)
+
+#: ## disc
+#: ### Summary
+#: a flat round disc of a radius, on the ground
+#: ### Synopsis
+#:     d = disc r
+#:     disc radius r
+#:     disc r at (x, y, z)
+#: ### Description
+#: A filled circle in the plane z = 0, centred on its place, made of 64 segments. It has no thickness.
+#: ### Parameters
+#: - `radius`: in metres; default 1. The first bare number is the radius.
+#: - `size`: in place of the radius.
+#: - `at`: the centre; default the origin.
+#: ### Return value
+#: A 3D value: the disc.
+#: ### Example
+#:     d = disc 1 at (0, 0, 1)          # forms/flat.ff: disc(1, at=Vec(0, 0, 1))
+#:     sweep disc 0.1 along s           # a disc swept along a path: a tube
+#: ### See also
+#: plane(3FFCORE), polygon(3FFCORE), cylinder(3FFCORE), sweep(3FFCORE)
+
+#: ## polygon
+#: ### Summary
+#: one flat face through the points, in order
+#: ### Synopsis
+#:     polygon (p, q, r, ...)
+#:     polygon ({p, q, r, ...})
+#:     polygon(c/polygons[k])
+#: ### Description
+#: A polygon is a single face whose corners are the points, joined in the order given and closed back to the first. It has no thickness. The points should lie in one plane; the engine does not check it.
+#:
+#: With `c/polygons[k]` (a list of the k-th face's corner points) it makes that face of a 3D value into a value of its own.
+#: ### Parameters
+#: - `p, q, r, …`: the corners, or one list of them.
+#: - `at`: a place for its origin.
+#: ### Return value
+#: A 3D value: the polygon.
+#: ### Example
+#:     tri = polygon ((0, 0, 0), (1, 0, 0), (0, 1, 0))       # forms/flat.ff
+#:     f = polygon(c/polygons[1])                             # forms/values.ff: a face of the cube c
+#: ### See also
+#: triangle(3FFCORE), plane(3FFCORE), polygons(3FFCORE), sweep(3FFCORE)
+
+#: ## cube
+#: ### Summary
+#: a cube of a side, or a box of three sides, centred on its place
+#: ### Synopsis
+#:     c = cube s
+#:     cube (a, b, c)
+#:     cube size s
+#:     cube s at (x, y, z)
+#:     cube[s]
+#:     c = cube;
+#: ### Description
+#: `cube 2` is a cube of side 2 m, centred on the origin (or its place), its faces square to the axes. `cube (2, 1, 0.5)` is a box 2 m along x, 1 m along y and 0.5 m along z: three numbers give the three sides.
+#:
+#: `c = cube;` alone, with no number, is read differently: it is the older form that makes a new object with the 3D runtime's own cube (2 m across), shades it smooth by angle (30°), renders a small picture of it with the Main Camera and writes it for the live view (`make_object`). The same holds for `ball`, `sphere`, `cylinder` and `cone`.
+#: ### Parameters
+#: - `sizes`: one number (the side) or three (the sides along x, y and z); default 2.
+#: - `size`: in place of the side (one number or three).
+#: - `at`: the centre; default the origin.
+#: ### Return value
+#: A 3D value: the cube or box.
+#: ### Notes
+#: An article before a shape word is dropped: `a cube 2` is `cube(2)` (since 11 December 2026; before, it was read as a product with a name `a`). A cube is also a hexahedron; `hexahedron` gives the regular one with edge 1.
+#: ### Example
+#:     c = cube 2                       # forms/solids.ff: cube(2)
+#:     box = cube (2, 1, 0.5)           # cube(2, 1, 0.5)
+#:     c/mesh                           # Out: {vertices -> 8, edges -> 12, polygons -> 6}
+#: ### See also
+#: ball(3FFCORE), hexahedron(3FFCORE), size(3FFCORE), at(3FFCORE), mesh(3FFCORE), move(3FFCORE), make_object(3FFENGINE)
+
+#: ## ball, sphere
+#: ### Summary
+#: a ball of a radius, centred on its place
+#: ### Synopsis
+#:     b = ball r
+#:     sphere r
+#:     ball radius r
+#:     ball r at (x, y, z)
+#:     b = ball;
+#: ### Description
+#: `ball` and `sphere` are the same: `sphere` is the engine's other name for `ball`. The ball is a UV sphere of 48 segments round and 24 from pole to pole, centred on its place.
+#:
+#: `b = ball;` or `s = sphere;` with no number makes a new object with the 3D runtime's own sphere, 2 m across, with its picture, as for `cube` (the reader echoes it as a ball).
+#: ### Parameters
+#: - `radius`: in metres; default 1. The first bare number is the radius.
+#: - `size`: in place of the radius.
+#: - `at`: the centre; default the origin.
+#: ### Return value
+#: A 3D value: the ball.
+#: ### Example
+#:     b = ball 0.5 at (0, 0, 1)                    # forms/solids.ff: ball(0.5, at=Vec(0, 0, 1))
+#:     table ball 0.15 at q for q in c/vertices     # forms/values.ff: a ball at every corner
+#: ### See also
+#: cube(3FFCORE), capsule(3FFCORE), radius(3FFCORE), at(3FFCORE), ⊗(3FFCORE), make_object(3FFENGINE)
+
+#: ## cylinder
+#: ### Summary
+#: an upright cylinder of a radius and a height, centred on its place
+#: ### Synopsis
+#:     y = cylinder radius r height h
+#:     cylinder (r, h)
+#:     cylinder radius r height h at (x, y, z)
+#:     y = cylinder;
+#: ### Description
+#: A closed cylinder with its axis along z, 48 segments round, its middle at its place: it reaches h/2 above and below. The bare form `y = cylinder;` makes the 3D runtime's own cylinder with its picture, as for `cube`.
+#: ### Parameters
+#: - `radius`: in metres; default 1.
+#: - `height`: in metres; default 2.
+#: - `size`: accepted and ignored.
+#: - `at`: the centre; default the origin.
+#: ### Return value
+#: A 3D value: the cylinder.
+#: ### Example
+#:     y = cylinder radius 0.5 height 2                    # forms/solids.ff
+#:     tower(n) = cylinder radius 0.2 height n;            # forms/functions.ff
+#: ### See also
+#: cone(3FFCORE), capsule(3FFCORE), radius(3FFCORE), height(3FFCORE), turn(3FFCORE)
+
+#: ## cone
+#: ### Summary
+#: an upright cone of a base radius and a height, its point up
+#: ### Synopsis
+#:     k = cone radius r height h
+#:     cone (r, h)
+#:     cone radius r height h at (x, y, z)
+#:     k = cone;
+#: ### Description
+#: A closed cone with its axis along z, 48 segments round, the base of the radius at h/2 below its place and the point h/2 above. The bare form `k = cone;` makes the 3D runtime's own cone with its picture, as for `cube`.
+#: ### Parameters
+#: - `radius`: of the base, in metres; default 1.
+#: - `height`: in metres; default 2.
+#: - `size`: accepted and ignored.
+#: - `at`: the middle of its axis; default the origin.
+#: ### Return value
+#: A 3D value: the cone.
+#: ### Example
+#:     k = cone radius 1 height 1.5          # forms/solids.ff
+#: ### See also
+#: cylinder(3FFCORE), radius(3FFCORE), height(3FFCORE)
+
+#: ## torus, donut, doughnut
+#: ### Summary
+#: a ring: a tube of a minor radius bent round a circle of a major radius, said in any of many ways
+#: ### Synopsis
+#:     t = a torus
+#:     torus R r
+#:     torus (R, r)
+#:     torus[R, r]
+#:     the torus with radii R and r
+#:     torus with major radius R and minor radius r
+#:     torus R thickness d
+#:     a donut 2.5 wide with a 1.5 hole
+#:     a doughnut 10 cm across and 3 cm thick
+#:     donut with outer diameter D and a hole of H at (x, y, z)
+#:     b7 with an outer diameter of 2.5 and an inner diameter of 1.5 is a torus
+#: ### Description
+#: `torus`, `donut` and `doughnut` are the same. A torus has two radii: the major radius R, from its centre to the middle of the tube, and the minor radius r, the tube's own. Every phrasing goes through the reader's `torus_english`, which recognises the names of seven measures and turns them into R and r: major radius (also main, ring, centre, big radius, or radius alone), minor radius (tube, pipe, small, cross-section radius), thickness (2r; also tube diameter, `… thick`), outer radius (R + r), inner radius (R − r), outer diameter (2(R + r); also width, diameter, size, `… wide`, `… across`) and inner diameter (2(R − r); also hole, `a … hole`).
+#:
+#: The measures may come in any order, with linking words (`a`, `the`, `with`, `of`, `and`, `whose`, `is`, `=` and others) or without them, and with units after a number (`mm`, `cm`, `m`). Any two measures give the torus. One alone gives a minor radius a quarter of the major (from an outer measure: R = 0.8, r = 0.2 of the outer radius). None gives R = 1, r = 0.25. Bare numbers, the Minimal Form, keep an order: the major radius, then the minor (`torus 1 0.25`, `torus (1, 0.25)`, `torus[1, 0.25]`). A place is `at`, `centred at`, `placed at`, `positioned at` or `located at`. The name may come first and the shape last (`g3, 2.5 wide with a 1.5 hole, is a doughnut`).
+#:
+#: The engine makes the surface directly: 64 rings round the major circle, 20 points round each, every face shaded smooth. The two radii are kept on the object (`ff_torus`), so that `⊖` and `↦` can change one of them later.
+#: ### Parameters
+#: - `radius`: the major radius R, in metres; default 1.
+#: - `tube`: the minor radius r; default R/4.
+#: - `thickness`: the tube's diameter, in place of `tube`.
+#: - `size`: in the engine, the major radius. In a sentence, `size` is read by `torus_english` as the outer diameter, so the engine's `size` cannot be reached from a notebook.
+#: - `at`: the centre; default the origin.
+#: ### Return value
+#: A 3D value: the torus.
+#: ### Errors and messages
+#: - `this torus: '…' is not understood; say major radius, minor radius, thickness, outer or inner radius or diameter, hole`: words the reader could not place. The run stops; nothing is guessed. `donut 2 by 0.5` stops so, since `by` is not a measure.
+#: - `a torus needs both radii above 0 (major radius …, minor radius …)`: the measures give a radius of 0 or less (for example a hole wider than the outside).
+#: ### Notes
+#: Specification 4.11 (a torus in English) and 4.12 (the symbolic operators `⊕`, `⊖`, `↦`, `⊗`, `⊙`, which another page describes). `torus ⊕ a ⊕ b` with two bare numbers takes the larger as R, whatever the order.
+#: ### Example
+#:     t = torus 1 thickness 0.5                       # forms/more-shapes.ff: torus(radius=(1), tube=(0.5)/2)
+#:     c2 = make a donut 2.5 wide with a 1.5 hole      # forms/torus.ff
+#:     torus with major radius 1                       # torus(radius=(1), tube=(1)/4)
+#: ### See also
+#: knot(3FFCORE), thickness(3FFCORE), ⊕(3FFCORE), ⊖(3FFCORE), ↦(3FFCORE), torus_english(3FFREADER), torus(3FFENGINE)
+
+#: ## knot
+#: ### Summary
+#: a closed knotted tube: a (p, q) torus knot, the trefoil, the cinquefoil or the figure-eight knot
+#: ### Synopsis
+#:     a trefoil knot
+#:     a cinquefoil knot of radius 2
+#:     a figure eight knot
+#:     a (3, 5) torus knot
+#:     a torus knot that winds 3 times round and 4 times through the hole
+#:     a torus knot with p = 2 and q = 7
+#:     a trefoil knot with a tube 0.03 thick
+#:     knot[p, q]
+#:     knot[p, q, radius]
+#: ### Description
+#: The reader's `knot_english` turns each phrasing into `knot(…)`. A (p, q) torus knot lies on a torus whose radii are in the ratio 5 : 2: it winds p times round the axis and q times through the hole. The trefoil is (2, 3), the cinquefoil (2, 5). The figure-eight knot is a closed curve of its own (`kind='figure eight'`).
+#:
+#: The engine samples the curve (96 × max(p, q) points for a torus knot, 400 for the figure eight) and draws it as a closed tube, with no seam. Its p and q are kept on the object.
+#: ### Parameters
+#: - `p`, `q`: whole numbers above 0 with no common factor; default 2 and 3.
+#: - `radius`: the knot's size round its centre, in metres; default 1.
+#: - `tube`: the tube's radius; default 0.07 × radius (at least 0.015).
+#: - `kind`: `torus` or `figure eight`.
+#: - `at`: the centre.
+#: ### Return value
+#: A 3D value: the knot.
+#: ### Errors and messages
+#: - `a (p, q) torus knot: p and q must be whole numbers above 0 with no common factor (with a common factor it is … separate loops, a link)`.
+#: - `a knot needs a radius above 0`.
+#: - `a torus knot needs its two numbers: …` and `this knot: '…' is not understood`: from the reader, when the sentence does not give p and q, or has words left over.
+#: ### Notes
+#: Read by pattern, not through the PRIMITIVES table: `knot` is not a word of the tables. Specification 4.17; notebook forms/knots.ff.
+#: ### Example
+#:     k = a trefoil knot                 # knot(p=2, q=3)
+#:     a (3, 5) torus knot                # knot(p=3, q=5)
+#: ### See also
+#: torus(3FFCORE), parametric(3FFCORE), sweep(3FFCORE), knot_english(3FFREADER)
+
+#: ## mobius
+#: ### Summary
+#: a Möbius strip: a band with one side and one edge
+#: ### Synopsis
+#:     a Möbius strip of radius 1 and width 0.4
+#:     a möbius band 0.6 wide with 3 half twists
+#:     a moebius strip with a full twist
+#:     mobius[radius, width]
+#:     mobius[radius, width, half twists]
+#: ### Description
+#: A band of a width carried round a circle of a radius and turned through half a turn on the way (or through as many half turns as asked). Möbius, mobius and moebius, strip, band or loop are the same. The reader's `surface_english` turns each phrasing into `mobius(…)`. The engine makes it as a parametric surface of 160 × 8 faces. An odd number of half twists gives one side; an even number gives two.
+#: ### Parameters
+#: - `radius`: in metres; default 1.
+#: - `width`: default 0.4.
+#: - `twists`: the number of half twists; default 1; `a full twist` is 2.
+#: - `at`: the centre.
+#: ### Return value
+#: A 3D value: the strip.
+#: ### Errors and messages
+#: - `a Möbius strip needs a radius and a width above 0`.
+#: ### Notes
+#: Read by pattern. The bare word form `mobius radius 1 width 0.4` is not read (it becomes a product of names); say `a mobius strip of radius 1 and width 0.4`. Specification 4.16.
+#: ### Example
+#:     m2 = a mobius strip of radius 1 and width 0.4          # forms/mobius.ff
+#: ### See also
+#: klein(3FFCORE), parametric(3FFCORE), width(3FFCORE), surface_english(3FFREADER)
+
+#: ## klein
+#: ### Summary
+#: a Klein bottle, which has no inside and no outside
+#: ### Synopsis
+#:     a Klein bottle
+#:     a klein bottle 3 tall
+#:     a figure eight Klein bottle
+#:     klein[size]
+#: ### Description
+#: In three dimensions a Klein bottle must pass through itself. The familiar bottle (the default) has its neck entering its own side, stands on the ground and is `size` tall; the figure-eight form is a ring whose cross-section is a figure of eight, scaled by `size`. The reader's `surface_english` turns each phrasing into `klein(…)`; the engine makes a parametric surface.
+#: ### Parameters
+#: - `size`: the bottle's height, or the ring's scale; default 1. Also `tall`, `high`.
+#: - `kind`: `bottle` or `figure eight`.
+#: - `at`: its place.
+#: ### Return value
+#: A 3D value: the surface.
+#: ### Errors and messages
+#: - `a Klein bottle needs a size above 0`.
+#: - `a Klein bottle is 'bottle' or 'figure eight', not '…'`.
+#: ### Notes
+#: Read by pattern. Specification 4.16; notebook forms/klein.ff.
+#: ### Example
+#:     k = a klein bottle 3 tall          # klein(size=3)
+#: ### See also
+#: mobius(3FFCORE), parametric(3FFCORE), surface_english(3FFREADER)
+
+#: ## capsule
+#: ### Summary
+#: a cylinder with round ends, of a radius and a whole height
+#: ### Synopsis
+#:     k = capsule radius r height h
+#:     capsule r
+#:     capsule radius r height h at (x, y, z)
+#: ### Description
+#: A ball of the radius cut at its equator and pulled apart along z, so that the whole capsule, ends included, is `height` tall and centred on its place. If the height is less than the diameter the capsule is just the ball.
+#: ### Parameters
+#: - `radius`: in metres; default 0.5.
+#: - `height`: the whole length; default 2.
+#: - `size`: in place of the radius.
+#: - `at`: the centre.
+#: ### Return value
+#: A 3D value: the capsule.
+#: ### Example
+#:     k = capsule radius 0.4 height 2          # forms/more-shapes.ff
+#: ### See also
+#: cylinder(3FFCORE), ball(3FFCORE), radius(3FFCORE), height(3FFCORE)
+
+#: ## text
+#: ### Summary
+#: words in 3D, standing up and facing the front
+#: ### Synopsis
+#:     w = text "words" size s
+#:     text "words" size s depth d at (x, y, z)
+#: ### Description
+#: The words, set in the 3D runtime's default font, centred on their place, standing upright in the x–z plane and facing −y (the front). The letters are solid: they are extruded and then turned into a mesh.
+#: ### Parameters
+#: - `s`: the words, in double quotes (any value is turned into text).
+#: - `size`: the height of the letters, in metres; default 1.
+#: - `depth`: the thickness, as a fraction of the size; default 0.1 (a 1 m text is 0.1 m thick).
+#: - `at`: the centre.
+#: ### Return value
+#: A 3D value: the text as a mesh.
+#: ### Example
+#:     w = text "Hoshino" size 0.5          # forms/more-shapes.ff: text('Hoshino', size=0.5)
+#: ### See also
+#: depth(3FFCORE), size(3FFCORE), at(3FFCORE)
+
+#: ## grid
+#: ### Summary
+#: the floor's squares: grey lines every step, on the ground
+#: ### Synopsis
+#:     g = grid size
+#:     grid size step s
+#:     grid size step s at (x, y, z)
+#: ### Description
+#: A square of grey lines in the plane z = 0, `size` across and centred on its place, with a line every `step` in each direction (round(size / step) squares a side, at least one). Each line is a thin flat strip, 0.04 × step wide (at least 0.008 m), coloured grey (0.6, 0.6, 0.65). It is a reference for the eye, not a solid.
+#: ### Parameters
+#: - `size`: how far across, in metres; default 10. The first bare number.
+#: - `step`: the distance between lines; default 1.
+#: - `at`: the centre.
+#: ### Return value
+#: A 3D value: the grid.
+#: ### Notes
+#: `grid` is not `grid_graph`: the second is a graph of nodes and edges.
+#: ### Example
+#:     g = grid 4 step 0.5          # forms/more-shapes.ff: grid(4, step=0.5)
+#: ### See also
+#: axes(3FFCORE), grid_graph(3FFCORE), by(3FFCORE)
+
+#: ## axes
+#: ### Summary
+#: the three axes as arrows: x red, y green, z blue
+#: ### Synopsis
+#:     a = axes length
+#:     axes length at (x, y, z)
+#: ### Description
+#: Three arrows from the origin (or the place) along x, y and z, each `length` long: a shaft (a cylinder of radius 0.02 × length, 0.85 × length long) and a tip (a cone of radius 0.06 × length, 0.15 × length long). x is red, y green and z blue. The six parts are joined into one value.
+#: ### Parameters
+#: - `length`: in metres; default 1. The first bare number.
+#: - `at`: where the arrows start.
+#: ### Return value
+#: A 3D value: the axes.
+#: ### Example
+#:     a = axes 1          # forms/more-shapes.ff
+#: ### See also
+#: grid(3FFCORE), cylinder(3FFCORE), cone(3FFCORE)
+
+#: ## parametric
+#: ### Summary
+#: the Parametric Form: a curve from a point that moves with t, or a surface from a point that moves with u and v
+#: ### Synopsis
+#:     parametric (x(t), y(t), z(t)) for t from a to b
+#:     parametric (x(t), y(t), z(t)) for t in a..b
+#:     parametric (x(u, v), y(u, v), z(u, v)) for u from a to b and v from c to d
+#:     the surface z = f(x, y) for x from a to b and y from c to d
+#:     the surface of revolution r = f(z) for z from a to b
+#:     spherical r = f(θ, φ)
+#: ### Description
+#: With one parameter the sentence is a curve: the reader makes `parametric_curve(lambda t: (…), (a, b))`, and the engine computes 129 points (128 steps), leaves out points where the path runs straight on, and draws the result as a tube of radius 0.012 times its span (at least 0.015 m).
+#:
+#: With two parameters it is a surface: `parametric(lambda u, v: (…), (a, b), (c, d))`, evaluated on a 64 × 32 grid of quadrilaterals. Points that coincide are merged, so a closed surface (a torus, a sphere) has no seam; faces are shaded smooth.
+#:
+#: The formula is written as on paper: `2π`, `cos v` (a function of the next term without brackets), `t/5`, `x^2`. Three more forms are read by `solid_english` and made as parametric surfaces: the height surface `z = f(x, y)`, the surface of revolution `r = f(z)` round the z axis, and the spherical surface `r = f(θ, φ)` for θ from 0 to π and φ from 0 to 2π on a 64 × 96 grid.
+#: ### Parameters
+#: - `f`: the point, a function of the parameters.
+#: - `us`, `vs` (or `ts`): the ranges of the parameters.
+#: - `steps`: the grid; (64, 32) for a surface, 128 for a curve. Not reachable from a sentence, except through the spherical form.
+#: - `kind`: a name for the object (`surface`, `revolution`, `spherical`).
+#: ### Return value
+#: A 3D value: the tube or the surface.
+#: ### Notes
+#: Specification 4.13 and 4.22. The algebraic form of each famous surface and of the lines is the last step of its notebook.
+#: ### Example
+#:     g2 = parametric (1 + t, 2 t, 3 - t) for t from 0 to 1                        # forms/lines.ff: a segment
+#:     parametric ((2 + cos v) cos u, (2 + cos v) sin u, sin v) for u from 0 to 2π and v from 0 to 2π
+#:     the surface z = sin x cos y for x from -2 to 2 and y from -2 to 2
+#: ### See also
+#: implicit(3FFCORE), curve(3FFCORE), region(3FFCORE), mobius(3FFCORE), to_python(3FFREADER), solid_english(3FFREADER)
+
+#: ## implicit
+#: ### Summary
+#: the Implicit Form: the surface where two expressions in x, y and z are equal
+#: ### Synopsis
+#:     implicit F = G
+#:     implicit F = G within w
+#:     implicit F = G within (x0, x1, y0, y1, z0, z1)
+#: ### Description
+#: `implicit x^2 + y^2 + z^2 = 1` is the unit sphere: the surface where F − G = 0. The reader makes `implicit(lambda x, y, z: (F) - (G))`. The engine evaluates the function on a 57 × 57 × 57 grid of points (56 cells a side) in the box ±2, or ±w, or the box given, and finds the surface by marching tetrahedra: each grid cube is split into six tetrahedra, and where the sign changes along an edge a point is placed by linear interpolation. Points shared by neighbouring cells are made once, coincident points are merged and the faces are shaded smooth.
+#: ### Parameters
+#: - `F`: the function of x, y and z.
+#: - `within`: half the side of the box, or (x0, x1, y0, y1, z0, z1); default 2.
+#: - `n`: cells a side; default 56. Not reachable from a sentence.
+#: ### Return value
+#: A 3D value: the surface.
+#: ### Errors and messages
+#: - `implicit: no surface found in the box; give a larger one with within`.
+#: ### Notes
+#: Specification 4.13. For the solid where an inequality holds, use `the region …`.
+#: ### Example
+#:     implicit (sqrt(x^2 + y^2) - 1)^2 + z^2 = 0.25^2          # a torus, R = 1, r = 0.25
+#: ### See also
+#: parametric(3FFCORE), region(3FFCORE), to_python(3FFREADER)
+
+#: ## region
+#: ### Summary
+#: the solid where an inequality in x, y and z holds, cut flat by a box
+#: ### Synopsis
+#:     the region a ≤ b
+#:     the region a <= b within w
+#:     the solid where a ≥ b within (x0, x1, y0, y1, z0, z1)
+#: ### Description
+#: `the region x^2 + y^2 + z^2 <= 1` is the solid unit ball. The reader's `solid_english` makes `region(lambda x, y, z: (a) - (b))` (sides swapped for ≥ and >). The engine finds the solid's surface with `implicit` in a slightly larger box, then, if the solid reaches the box, cuts it exactly by the box with a Boolean intersection, so its sides are flat and clean. Faces are smooth, with edges sharper than 40° kept sharp.
+#: ### Parameters
+#: - `F`: the inequality, as a function that is ≤ 0 inside.
+#: - `within`: the box, ±w or (x0, x1, y0, y1, z0, z1); default 2.
+#: ### Return value
+#: A 3D value: the solid.
+#: ### Errors and messages
+#: - `the region is empty: the inequality holds nowhere in the box`.
+#: ### Notes
+#: Read by pattern. Specification 4.22.
+#: ### Example
+#:     the region x^2 + y^2 <= z within 1.5
+#: ### See also
+#: implicit(3FFCORE), parametric(3FFCORE), solid_english(3FFREADER)
+
+#: ## polyhedron
+#: ### Summary
+#: a Platonic solid named by a word: tetrahedron, cube, octahedron, dodecahedron or icosahedron
+#: ### Synopsis
+#:     polyhedron "kind"
+#:     polyhedron "kind" edge e
+#:     polyhedron "kind" across d at (x, y, z)
+#: ### Description
+#: The general form of the five Platonic solids. The engine starts from the solid's exact corners (the dodecahedron and the icosahedron use the golden ratio), scales them to the edge or to the diameter asked for, and builds the convex hull; coplanar triangles are merged into one face, so a dodecahedron has twelve pentagons. The kind is kept on the object (`ff_polyhedron`) for the operations `dual`, `truncate`, `rectify` and `stellate`.
+#: ### Parameters
+#: - `kind`: `"tetrahedron"`, `"cube"`, `"octahedron"`, `"dodecahedron"` or `"icosahedron"`; default `"cube"`.
+#: - `edge`: the length of each edge; default 1.
+#: - `across`: the diameter of the sphere through the corners, in place of the edge.
+#: - `at`: the centre.
+#: ### Return value
+#: A 3D value: the solid.
+#: ### Errors and messages
+#: - `'…' is not a Platonic solid: tetrahedron, cube, octahedron, dodecahedron or icosahedron`. `"hexahedron"` is not accepted here; the word `hexahedron` is.
+#: ### Example
+#:     polyhedron "dodecahedron" edge 1          # polyhedron('dodecahedron', edge=1)
+#: ### See also
+#: tetrahedron(3FFCORE), hull(3FFCORE), edge(3FFCORE), across(3FFCORE), dual(3FFCORE), truncate(3FFCORE), skeleton(3FFCORE)
+
+#: ## tetrahedron, hexahedron, octahedron, dodecahedron, icosahedron
+#: ### Summary
+#: the five Platonic solids, by name, with an edge or a diameter
+#: ### Synopsis
+#:     t = a tetrahedron
+#:     a hexahedron
+#:     a dodecahedron 2 across
+#:     a regular icosahedron with edge 1.5
+#:     an octahedron at (0, 0, 1)
+#:     tetrahedron 1 at (x, y, z)
+#:     a tetrahedron 2 on each edge
+#:     dodecahedron[e]
+#: ### Description
+#: Each word is `polyhedron` of that kind; `hexahedron` is the cube. The reader's `solid_english` reads them with or without an article and with the word `regular`: a bare number is the edge, `with edge e`, `edge e` or `e on each edge` is the edge, `d across`, `d wide` or `across d` is the diameter of the sphere through the corners, and `at`, `centred at` or `placed at` is the place. Missing sizes: edge 1. The Module Form `dodecahedron[2]` gives the edge.
+#:
+#: The named solids made by the operations (`football`, `the truncated icosahedron`, `cuboctahedron`, `stella octangula` and others) are read by the same function; they belong to the operations.
+#: ### Parameters
+#: - `edge`: the length of each edge; default 1.
+#: - `across`: the diameter of the circumscribed sphere, in place of the edge.
+#: - `at`: the centre.
+#: ### Return value
+#: A 3D value: the solid.
+#: ### Errors and messages
+#: Words left over after the sizes and the place make the sentence unread by `solid_english`; it then falls to the plain reading, which usually fails with a Python error.
+#: ### Notes
+#: Specification 4.20; notebook forms/platonic.ff.
+#: ### Example
+#:     d2 = a dodecahedron 2 across               # dodecahedron(across=2)
+#:     i2 = a regular icosahedron with edge 1.5   # icosahedron(edge=1.5)
+#:     m1 = dodecahedron[2]                       # dodecahedron(2)
+#: ### See also
+#: polyhedron(3FFCORE), hull(3FFCORE), edge(3FFCORE), across(3FFCORE), dual(3FFCORE), skeleton(3FFCORE), solid_english(3FFREADER)
+
+#: ## hull
+#: ### Summary
+#: the convex hull of the points: the smallest convex solid that holds them all
+#: ### Synopsis
+#:     hull points
+#:     hull (p, q, r, s, ...)
+#: ### Description
+#: The engine builds the convex hull of the points, drops the points inside it, and merges coplanar triangles into one face. With the exact corners of a Platonic solid it gives that solid.
+#: ### Parameters
+#: - `ps`: the points, or one list of them; at least four, not all in one plane.
+#: - `at`: a place for its origin.
+#: ### Return value
+#: A 3D value: the solid.
+#: ### Errors and messages
+#: - `a hull needs at least four points, not all in one plane`: fewer than four points.
+#: ### Example
+#:     ico = hull corners          # forms/platonic.ff: the icosahedron from its 12 corners
+#: ### See also
+#: polyhedron(3FFCORE), point(3FFCORE)
+
+#: ## bezier
+#: ### Summary
+#: the Bézier curve of control points: it starts at the first, ends at the last, and is pulled towards the rest
+#: ### Synopsis
+#:     the Bézier curve with control points p, q, r and s
+#:     bezier (p, q, r, ...)
+#: ### Description
+#: The engine evaluates the curve by de Casteljau's construction at 97 values of the parameter and draws it as a tube of radius 0.012 times its span (at least 0.015 m). The control points are kept on the object (`ff_control`). The English form is read by `solid_english` (`Bézier`, `Bezier` and `bezier` are the same).
+#: ### Parameters
+#: - `ps`: the control points, or one list of them; at least two.
+#: - `steps`: samples; default 96. Not reachable from a sentence.
+#: ### Return value
+#: A 3D value: the tube.
+#: ### Errors and messages
+#: - `a Bézier curve needs at least two control points`.
+#: ### Example
+#:     b1 = the Bézier curve with control points (0, 0, 0), (1, 2, 0), (3, 2, 0) and (4, 0, 0)     # forms/splines.ff
+#: ### See also
+#: bspline(3FFCORE), bezier_surface(3FFCORE), curve(3FFCORE), solid_english(3FFREADER)
+
+#: ## bspline
+#: ### Summary
+#: the B-spline curve of control points: smooth, near them, and changed only nearby when one moves
+#: ### Synopsis
+#:     the B-spline curve with control points p, q, r and s
+#:     bspline (p, q, r, ...)
+#: ### Description
+#: A clamped uniform B-spline of degree 3 (or less, when there are too few points), evaluated by de Boor's algorithm at 129 values and drawn as a tube like `bezier`. It begins at the first control point and ends at the last.
+#: ### Parameters
+#: - `ps`: the control points; at least two.
+#: - `degree`: default 3.
+#: - `steps`: samples; default 128.
+#: ### Return value
+#: A 3D value: the tube.
+#: ### Errors and messages
+#: - `a B-spline curve needs at least two control points`.
+#: ### Notes
+#: Specification 4.25 offers `degree k`, but `degree` is not a keyword: `bspline (p, q, r, s) degree 2` is misread. The degree cannot yet be set from a notebook.
+#: ### Example
+#:     path = bspline ((0, 0, 0), (1, 1, 0.5), (0, 2, 1), (-1, 1, 1.5), (0, 0, 2), (1, 1, 2.5))      # forms/splines.ff
+#: ### See also
+#: bezier(3FFCORE), bspline_surface(3FFCORE), curve(3FFCORE)
+
+#: ## bezier_surface
+#: ### Summary
+#: the Bézier surface of a grid of control points (a list of rows)
+#: ### Synopsis
+#:     bezier_surface rows
+#:     the Bézier surface with control points rows
+#: ### Description
+#: Each row is a Bézier curve in v; the curves' points are blended again in u. The engine makes it as a parametric surface on a 32 × 32 grid over u and v from 0 to 1.
+#: ### Parameters
+#: - `rows`: a list of rows of points, every row the same length, at least 2 × 2.
+#: - `steps`: the grid; default (32, 32).
+#: ### Return value
+#: A 3D value: the surface.
+#: ### Errors and messages
+#: - `a surface needs a grid of control points: a list of rows, each the same length, at least 2 × 2`.
+#: ### Example
+#:     net = table (table (i - 2, j - 2, 1.2 sin(1.6 i) cos(1.6 j)) for j in 0..4) for i in 0..4;
+#:     hump = bezier_surface net          # forms/splines.ff
+#: ### See also
+#: bspline_surface(3FFCORE), bezier(3FFCORE), parametric(3FFCORE)
+
+#: ## bspline_surface
+#: ### Summary
+#: the B-spline surface of a grid of control points (a list of rows)
+#: ### Synopsis
+#:     bspline_surface rows
+#:     the B-spline surface with control points rows
+#: ### Description
+#: As `bezier_surface`, with clamped B-splines of degree 3 in each direction, on a 40 × 40 grid. The surface stays near the control points, and moving one changes it only nearby.
+#: ### Parameters
+#: - `rows`: a list of rows of points, at least 2 × 2.
+#: - `degree`: default 3.
+#: - `steps`: default (40, 40).
+#: ### Return value
+#: A 3D value: the surface.
+#: ### Errors and messages
+#: - `a surface needs a grid of control points: a list of rows, each the same length, at least 2 × 2`.
+#: ### Example
+#:     soft = bspline_surface net          # forms/splines.ff
+#: ### See also
+#: bezier_surface(3FFCORE), bspline(3FFCORE)
+
+#: ## graph
+#: ### Summary
+#: the graph with these edges: nodes numbered from 1, laid out in 3D by springs
+#: ### Synopsis
+#:     g = the graph with edges {(1, 2), (2, 3), ...}
+#:     graph {(1, 2), (2, 3), ...} at (x, y, z)
+#:     graph[{(1, 2), (2, 3), ...}]
+#: ### Description
+#: A graph is a 3D value that also remembers its nodes, its edges and where each node sits, so that it can be measured (`the number of nodes in g`, `the degrees of g`) and searched (`the shortest path in g from 1 to 7`). Nodes are numbered from the smallest number in the edges (normally 1); each edge is a pair of node numbers; loops are dropped and repeated edges kept once.
+#:
+#: The nodes are placed by a spring layout in 3D (400 rounds: every edge pulls its ends together, every node pushes the others away), then scaled so that the mean edge is 1 m long. Nodes are drawn as orange balls and edges as blue tubes; their sizes follow the mean edge length. The layout starts from a fixed seed, so the same edges give the same picture.
+#: ### Parameters
+#: - `edges`: the pairs, as a list or one by one.
+#: - `at`: the graph's place.
+#: ### Return value
+#: A 3D value: the graph.
+#: ### Errors and messages
+#: - `a graph needs at least one edge, a pair of nodes such as (1, 2)`.
+#: ### Notes
+#: Specification 4.28. The English form takes no place: `the graph with edges {…} at (0, 0, 1)` is misread; write `graph {…} at (0, 0, 1)`.
+#: ### Example
+#:     g = the graph with edges {(1, 2), (2, 3), (3, 1), (3, 4), (4, 5), (5, 6), (6, 4), (6, 7)};   # forms/graphs.ff
+#:     m3 = graph[{(1, 2), (2, 3), (3, 4), (4, 1), (1, 3)}]
+#: ### See also
+#: complete_graph(3FFCORE), skeleton(3FFCORE), net(3FFCORE), node_count(3FFCORE), degrees(3FFCORE), shortest_path(3FFCORE), with_lines(3FFCORE), graph_english(3FFREADER)
+
+#: ## complete_graph
+#: ### Summary
+#: the complete graph on n nodes: every node joined to every other
+#: ### Synopsis
+#:     the complete graph on n nodes
+#:     a complete graph with n vertices at (x, y, z)
+#:     complete_graph n
+#:     complete_graph[n]
+#: ### Description
+#: n nodes and n (n − 1) / 2 edges. Up to six nodes are placed on a circle; more are laid out by springs, as `graph` does.
+#: ### Parameters
+#: - `n`: the number of nodes.
+#: - `at`: its place.
+#: ### Return value
+#: A 3D value: the graph.
+#: ### Example
+#:     k5 = the complete graph on 5 nodes          # forms/graphs.ff: complete_graph(5)
+#:     table edge_count(complete_graph(n)) for n in 2..8
+#: ### See also
+#: graph(3FFCORE), cycle_graph(3FFCORE), edge_count(3FFCORE), graph_english(3FFREADER)
+
+#: ## cycle_graph
+#: ### Summary
+#: the cycle graph on n nodes: a ring
+#: ### Synopsis
+#:     a cycle graph with n nodes
+#:     the ring graph on n nodes
+#:     cycle graph n at (x, y, z)
+#:     cycle_graph n
+#: ### Description
+#: n nodes on a circle, each joined to the next and the last to the first. `cycle`, `cyclic` and `ring` are the same. The circle's radius is n / 2π, at least 1 m.
+#: ### Parameters
+#: - `n`: the number of nodes.
+#: - `at`: its place.
+#: ### Return value
+#: A 3D value: the graph.
+#: ### Example
+#:     c6 = a cycle graph with 6 nodes            # forms/graphs.ff
+#:     ring(n) = cycle graph n at (3 n, 0, 0);
+#: ### See also
+#: graph(3FFCORE), path_graph(3FFCORE), wheel_graph(3FFCORE)
+
+#: ## path_graph
+#: ### Summary
+#: the path graph on n nodes: a row, each joined to the next
+#: ### Synopsis
+#:     the path graph on n nodes
+#:     the line graph on n nodes
+#:     path_graph n
+#: ### Description
+#: n nodes in a row along x, 1 m apart and centred, joined one to the next. `path` and `line` are the same here (the graph-theory line graph is not meant).
+#: ### Parameters
+#: - `n`: the number of nodes.
+#: - `at`: its place.
+#: ### Return value
+#: A 3D value: the graph.
+#: ### Example
+#:     the path graph on 4 nodes          # path_graph(4)
+#: ### See also
+#: graph(3FFCORE), cycle_graph(3FFCORE)
+
+#: ## star_graph
+#: ### Summary
+#: the star graph on n nodes: one centre joined to n − 1 others
+#: ### Synopsis
+#:     a star graph with n nodes
+#:     star_graph n
+#: ### Description
+#: Node 1 at the centre, the other n − 1 on a circle round it, each joined only to the centre.
+#: ### Parameters
+#: - `n`: the number of nodes, the centre included.
+#: - `at`: its place.
+#: ### Return value
+#: A 3D value: the graph.
+#: ### Example
+#:     a star graph with 7 nodes          # star_graph(7)
+#: ### See also
+#: wheel_graph(3FFCORE), graph(3FFCORE)
+
+#: ## wheel_graph
+#: ### Summary
+#: the wheel graph on n nodes: a ring of n − 1, each also joined to a centre
+#: ### Synopsis
+#:     the wheel graph with n nodes
+#:     a wheel graph with n nodes at (x, y, z)
+#:     wheel_graph n
+#: ### Description
+#: Node 1 at the centre; the other n − 1 on a circle, each joined to its neighbours on the circle and to the centre.
+#: ### Parameters
+#: - `n`: the number of nodes, the centre included.
+#: - `at`: its place.
+#: ### Return value
+#: A 3D value: the graph.
+#: ### Example
+#:     w8 = the wheel graph with 8 nodes          # forms/graphs.ff
+#: ### See also
+#: star_graph(3FFCORE), cycle_graph(3FFCORE)
+
+#: ## hypercube_graph
+#: ### Summary
+#: the graph of the corners of a d-dimensional cube, joined when they differ in one coordinate
+#: ### Synopsis
+#:     the d-dimensional hypercube graph
+#:     the hypercube graph in d dimensions
+#:     the cube graph of dimension d
+#:     hypercube_graph d
+#:     hypercube_graph[d]
+#: ### Description
+#: 2^d nodes and d 2^(d − 1) edges. For d up to 3 the nodes are the corners of a unit cube; for d = 4 (the tesseract) they are two cubes, one inside the other (sides 1 and 2.2), joined corner to corner; above 4 they are laid out by springs. `hypercube` and `cube` are the same word here.
+#: ### Parameters
+#: - `d`: the dimension.
+#: - `at`: its place.
+#: ### Return value
+#: A 3D value: the graph.
+#: ### Notes
+#: The dimension is required: `the hypercube graph` alone is not read as a graph.
+#: ### Example
+#:     q4 = the 4-dimensional hypercube graph          # forms/graphs.ff
+#:     m2 = hypercube_graph[4]
+#: ### See also
+#: grid_graph(3FFCORE), graph(3FFCORE), shortest_path(3FFCORE)
+
+#: ## grid_graph
+#: ### Summary
+#: nodes on an m × n (× p) grid, each joined to its neighbours
+#: ### Synopsis
+#:     a m by n grid graph
+#:     a m by n by p grid graph
+#:     grid_graph m n
+#:     grid_graph m n p
+#: ### Description
+#: Nodes 1 m apart on a grid centred on the origin, each joined to the next node along x, y and (with p) z. `by`, `×` and `x` are the same between the numbers.
+#: ### Parameters
+#: - `m`, `n`: the grid's size along x and y.
+#: - `p`: along z; default 1 (a flat grid).
+#: - `at`: its place.
+#: ### Return value
+#: A 3D value: the graph.
+#: ### Example
+#:     lattice = a 3 by 3 by 3 grid graph          # forms/graphs.ff: grid_graph(3, 3, 3)
+#: ### See also
+#: grid(3FFCORE), hypercube_graph(3FFCORE), graph(3FFCORE)
+
+#: ## petersen_graph
+#: ### Summary
+#: the Petersen graph: ten nodes, fifteen edges
+#: ### Synopsis
+#:     the Petersen graph
+#:     the Petersen graph at (x, y, z)
+#:     petersen_graph
+#: ### Description
+#: A pentagon outside (radius 1.6 m), a five-pointed star inside (radius 0.8 m), and five spokes joining them.
+#: ### Parameters
+#: - `at`: its place.
+#: ### Return value
+#: A 3D value: the graph.
+#: ### Example
+#:     p = the Petersen graph          # forms/graphs.ff: petersen_graph()
+#: ### See also
+#: graph(3FFCORE), complete_graph(3FFCORE)
+
+#: ## skeleton
+#: ### Summary
+#: the graph of a solid or a mesh: its corners as nodes and its edges as edges
+#: ### Synopsis
+#:     the graph of v
+#:     the skeleton of v
+#:     skeleton v
+#:     skeleton v at (x, y, z)
+#: ### Description
+#: The nodes are the value's vertices where they stand now (world space), and the edges are its mesh edges. A mesh graph shows its edges only, as flat lines, with no balls at the nodes (the owner's rule of 11 December 2026); `with thin lines` and the like draw them as tubes. It can then be measured and searched as any graph.
+#: ### Parameters
+#: - `v`: a 3D value.
+#: - `at`: moves the graph by this much from where the solid stands.
+#: ### Return value
+#: A 3D value: the graph.
+#: ### Example
+#:     dg = the graph of the dodecahedron          # forms/graphs.ff: skeleton(dodecahedron())
+#:     bg = the graph of b
+#:     tg = the graph of b with thin lines
+#: ### See also
+#: graph(3FFCORE), polyhedron(3FFCORE), with_lines(3FFCORE), poles(3FFCORE), highlight(3FFCORE)
+
+#: ## net
+#: ### Summary
+#: a feedforward neural net written as a directed graph with weights and biases
+#: ### Synopsis
+#:     the net with edges {(from, to, weight), ...}
+#:     the net with edges {...} and biases {(node, bias), ...}
+#:     the neural net with edges {...} and input scales (s1, s2, ...)
+#:     the network with edges {...}
+#:     net {(from, to, weight), ...}
+#: ### Description
+#: Nodes are numbered from 1; each edge carries a weight and each node may have a bias. Nodes with no edge coming in are the inputs; nodes with no edge going out are the outputs, whose value is their sum as it is; every other node squashes its sum with the sigmoid 1/(1 + e^−z). The layer of each node is its depth from the inputs.
+#:
+#: The net is drawn in columns, inputs on the left, 1.6 m between layers: grey balls for the nodes, orange tubes for positive weights and blue for negative, thicker for larger weights. Its edges, biases and input scales are kept on the object, so that `the output of n at (…)`, `the weight in n from 3 to 9` and training can read them.
+#: ### Parameters
+#: - `edges`: the edges, each (from, to, weight).
+#: - `biases`: each (node, bias); default none (all 0).
+#: - `scale`: one number per input, each input multiplied by it first; default 1 each.
+#: - `at`: its place.
+#: ### Return value
+#: A 3D value: the net.
+#: ### Errors and messages
+#: - `a net needs edges, each (from, to, weight), such as (1, 3, 0.5)`.
+#: - `the edges go round in a loop at node …: a feedforward net has none`.
+#: ### Notes
+#: The owner's request of 10 December 2026: a net as a graph.
+#: ### Example
+#:     tiny = the net with edges {(1, 3, 0.5), (2, 3, -1), (3, 4, 2)} and biases {(3, 0.1)}     # forms/net-graph.ff
+#:     the output of tiny at (1, 0)
+#: ### See also
+#: layered_graph(3FFCORE), cartpole_net(3FFCORE), net_output(3FFCORE), net_edges(3FFCORE), train_net(3FFCORE), graph(3FFCORE)
+
+#: ## layered_graph
+#: ### Summary
+#: the graph of a layered net, every node joined to every node of the next layer
+#: ### Synopsis
+#:     the layered graph 4, 8, 1
+#:     the layered graph with layers 4, 8, 1
+#:     layered_graph (4, 8, 1)
+#: ### Description
+#: The shape of a fully connected net: the numbers are the sizes of the layers, inputs first. It is drawn as `net` draws, every weight 1 (so every edge orange and equally thick), with no biases. It is a picture and a graph to measure; it has no weights to compute with.
+#: ### Parameters
+#: - `sizes`: the layer sizes, two or more.
+#: - `at`: its place.
+#: ### Return value
+#: A 3D value: the graph.
+#: ### Example
+#:     g = the layered graph 4, 8, 1          # forms/net-graph.ff
+#:     the number of edges of g               # 40
+#: ### See also
+#: net(3FFCORE), cartpole_net(3FFCORE), edge_count(3FFCORE)
+
+#: ## cartpole_net
+#: ### Summary
+#: the cart-pole net (4 inputs, 8 hidden nodes, 1 output) from its file, as a net
+#: ### Synopsis
+#:     the cart-pole net
+#:     the trained cart-pole net
+#:     the cart-pole net, trained
+#:     the cartpole network
+#:     cartpole_net
+#: ### Description
+#: Reads the 4-8-1 net that balances the stick on the cart, from `data/cartpole_net.json` (or, trained, from `data/cartpole_net_trained.json`, written by `train cart-pole;`), and writes it as a `net`: inputs x, v, θ and ω, eight hidden nodes, and one output, the push divided by 10, with the net's own input scales. `cart-pole`, `cart pole` and `cartpole` are the same.
+#: ### Parameters
+#: - `trained`: true for the trained net; default false.
+#: - `at`: its place.
+#: ### Return value
+#: A 3D value: the net.
+#: ### Errors and messages
+#: A missing file stops the run with the error of the file read.
+#: ### Example
+#:     cp = the cart-pole net                       # forms/net-graph.ff: cartpole_net()
+#:     the output of cp at (0, 0, 0.3, 0)
+#: ### See also
+#: net(3FFCORE), live(3FFCORE), train_net(3FFCORE), layered_graph(3FFCORE)
+
+#: ## rope
+#: ### Summary
+#: a rope, animated: it hangs from a point that swings in a figure of eight
+#: ### Synopsis
+#:     r = rope;
+#:     r = rope L m;
+#:     r = rope L m, T s;
+#:     r is rope;
+#: ### Description
+#: A named sentence of its own form (not an expression): the name, `=` or `is`, the word, then optionally a length in metres and a loop time in seconds. The engine's `make_strand` asks `ff_strands.strand` for the rope: 24 sticks, its top hanging from a point that moves in a figure of eight (with quicker shakes on it, so that waves run down), pulled by gravity (9.81 m/s²) and computed by Verlet physics with 10 substeps a frame. The physics is warmed for four loops unseen before the frames are kept, so the motion loops seamlessly.
+#:
+#: In the scene the rope is a chain of bones with a three-strand mesh skinned to them (radius 0.018 × length), coloured rope brown, its motion keyed on the bones frame by frame. Its picture is its first frame, framed by the Main Camera on the box the whole motion fits in; its live view in the editor plays the animated file.
+#: ### Parameters
+#: - `L`: the length, in metres; default 2.
+#: - `T`: the loop, in seconds; default 3.
+#: ### Return value
+#: A 3D value, named: the animated rope. Out shows its picture.
+#: ### Errors and messages
+#: - `no strand called …; there are rope, chain, tentacle`.
+#: ### Notes
+#: The motion and the mesh are plain Python (`ff_strands.py`); the 3D runtime only builds them. 24 frames a second.
+#: ### Example
+#:     r = rope;              # forms/strands.ff
+#:     r2 = rope 3 m;
+#:     r/mesh                 # forms/parts.ff: a long list, shortened
+#: ### See also
+#: chain(3FFCORE), tentacle(3FFCORE), live(3FFCORE), mesh(3FFCORE), make_strand(3FFENGINE), strand(3FFENGINE)
+
+#: ## chain
+#: ### Summary
+#: a chain, animated: it hangs between two posts and sways in a wind
+#: ### Synopsis
+#:     c = chain;
+#:     c = chain L m;
+#:     c = chain L m, T s;
+#: ### Description
+#: Made as `rope` is. The chain hangs as a garland between two fixed posts 0.72 × L apart at height 0.9 × L, and a periodic wind across it, strongest in the middle and a little gusty, makes it sway (Verlet physics, 20 links). Its mesh is one oval link per bone, every second link turned a quarter so that they interlock; each link is rigid. It is shaded metallic grey.
+#: ### Parameters
+#: - `L`: the length, in metres; default 2.
+#: - `T`: the loop, in seconds; default 4.
+#: ### Return value
+#: A 3D value, named: the animated chain.
+#: ### Example
+#:     c = chain;             # forms/strands.ff
+#:     c = chain 3 m;         # posts 2.16 m apart
+#: ### See also
+#: rope(3FFCORE), tentacle(3FFCORE), live(3FFCORE), make_strand(3FFENGINE)
+
+#: ## tentacle
+#: ### Summary
+#: a tentacle, animated: it stands on its base and curls
+#: ### Synopsis
+#:     t = tentacle;
+#:     t = tentacle L m;
+#:     t = tentacle L m, T s;
+#:     t = tentacle, T s;
+#: ### Description
+#: Made as `rope` is, but its motion is computed, not simulated: travelling waves of bend run from base to tip in two planes a quarter-period apart, so that it swirls, and a curl tightens towards the tip. The motion is exactly periodic in T. The mesh tapers from 0.075 × L at the base to a point and has a row of bumps on one side for suckers; it is coloured pink.
+#: ### Parameters
+#: - `L`: the length, in metres; default 1.5.
+#: - `T`: the loop, in seconds; default 4.
+#: ### Return value
+#: A 3D value, named: the animated tentacle.
+#: ### Errors and messages
+#: A loop time with no length must follow a comma: `t = tentacle 6 s` is not read as a strand (it falls to an expression and fails); write `t = tentacle, 6 s;`.
+#: ### Example
+#:     t2 = tentacle 1.2 m, 6 s;          # forms/strands.ff
+#: ### See also
+#: rope(3FFCORE), chain(3FFCORE), live(3FFCORE), make_strand(3FFENGINE)
+
+#: ## live
+#: ### Summary
+#: open a window of the 3D runtime of its own where values, strands or the cart-pole move live
+#: ### Synopsis
+#:     live (a, b, ...);
+#:     live a;
+#:     live cart-pole;
+#:     live cart-pole trained;
+#:     live cart-pole with n;
+#:     balance the stick live;
+#: ### Description
+#: `live` starts a second process of the 3D runtime, in a window on the right half of the screen, and returns at once; the notebook's own run is not changed.
+#:
+#: With names, two cases. If every name is a 3D value made in this notebook (`spin = animate …`, `f = the face points of photo`), each is written as a GLB file and the window plays them (`live/ff_value_live.py`), moving if they are animated. Otherwise every name must be a rope, chain or tentacle: their kind, length and loop time are written to `live-strands.json` and the window makes them again and moves them itself, a frame at a time, by Python (`live/ff_strands_live.py`): nothing is baked, a strand's pinned ends follow sphere handles that can be dragged, and the wind is set in the window's sidebar.
+#:
+#: `live cart-pole` (also `cart-pole live`, `balance the stick`) opens a window where the 4-8-1 net balances the stick on the cart, a push every 0.02 s (`live/ff_cartpole_live.py`); `trained` uses the trained net, and `with n` uses a net written as a graph in this notebook, which must have 4 inputs and 1 output.
+#: ### Parameters
+#: - `names`: the values, in brackets or not, separated by commas.
+#: - `trained`: the trained cart-pole net.
+#: - `with n`: a net of this notebook.
+#: ### Return value
+#: Nothing; it opens a window and says so in the run log.
+#: ### Errors and messages
+#: - `not a rope, chain or tentacle made in this notebook: …`: a name that is neither a 3D value of the notebook nor a strand (or a mixture of both kinds).
+#: - `… is not a net made in this notebook` and `the cart needs a net with 4 inputs (x, v, θ, ω) and 1 output (the push / 10); …`: for `with n`.
+#: ### Notes
+#: The reader's echo always speaks of strands and handles, even when the names are other 3D values. The window is launched from a fixed path under the user's home folder.
+#: ### Example
+#:     live (r, c, t);              # forms/strands.ff
+#:     live cart-pole trained;      # forms/cartpole.ff
+#:     live cart-pole with hand;    # forms/net-graph.ff
+#: ### See also
+#: rope(3FFCORE), cartpole_net(3FFCORE), net(3FFCORE), open_live(3FFENGINE), open_cartpole_live(3FFENGINE)
+
+#: ## camera
+#: ### Summary
+#: 🎥, the Main Camera: where every later picture and 3D view looks from
+#: ### Synopsis
+#:     🎥 = auto;
+#:     🎥 = viewpoint (a, b, c);
+#:     🎥 = at (x, y, z);
+#: ### Description
+#: Every picture of a 3D value, and its live view in the editor, is taken by the Main Camera. By default (`🎥 = auto;`) it is computed for each object: it aims at the centre of the object's box, looks from the standard view direction (1.3, −2.4, 2), front right and a little above, z up, and stands just far enough off for the box's bounding sphere to fit in a 35° field of view with 8 % to spare.
+#:
+#: `🎥 = viewpoint (a, b, c);` keeps the computation but looks from the direction (a, b, c) instead; only the direction matters, not its length. `🎥 = at (x, y, z);` sets the camera at that place, in world coordinates (metres, z up), still looking at the centre of each object. Each holds from its line to the end of the notebook, or to the next `🎥` line; `🎥 = auto;` goes back to the default.
+#:
+#: The framing is plain Python (`camera.frame` and `camera.place`), so the same numbers place the camera in the 3D runtime and in the editor's live view, which reads them from a small JSON file beside each object.
+#: ### Parameters
+#: - `viewpoint`: the direction the camera looks from.
+#: - `at`: the camera's place.
+#: ### Return value
+#: Nothing; the run log says where the camera now is.
+#: ### Errors and messages
+#: - `a camera direction cannot be (0, 0, 0)`.
+#: ### Notes
+#: The word `camera` is not typed; the sign is `🎥`. Only these three forms are read.
+#: ### Example
+#:     🎥 = viewpoint (0.15, -0.5, 4);       # forms/celtic.ff: seen from above
+#:     🎥 = at (0, -5, 1.2);                 # forms/tests.ff
+#: ### See also
+#: ★(3FFCORE), ❒(3FFCORE), frame(3FFBLENDER), place(3FFBLENDER), make_object(3FFENGINE)
+
+#: ## mesh, vertices, edges, polygons
+#: ### Summary
+#: the facets of a 3D value, read with `/`: its counts, its corners, its edges and its faces
+#: ### Synopsis
+#:     c/mesh
+#:     c/vertices
+#:     c/edges
+#:     c/polygons
+#:     c/vertices[k]
+#:     c/polygons[k]
+#:     length (c/polygons)
+#: ### Description
+#: A facet is one of a value's many values, read with `/` after its name. The four facets of the mesh are read in two ways.
+#:
+#: As a sentence of its own, `c/mesh` (and the others) is the facet statement: the engine's `mesh_facet` reads the object's mesh as it is now, with its modifiers applied, and shows it as a list: `c/mesh` as `{vertices -> 8, edges -> 12, polygons -> 6}`; `c/vertices` as the corners `(x, y, z)` in world space, metres, three decimals; `c/edges` as the pairs of vertex indices; `c/polygons` as the vertex indices of each face. A long list is shortened: the first four items, `<<n>>` for the n left out, and the last.
+#:
+#: Inside an expression (`c/vertices[3]`, `polygon(c/polygons[1])`, `table … for q in c/vertices`) the reader turns `c/vertices` into `part(c, "vertices")`, a value to compute with: the vertices as points, the edges as index pairs, each polygon as the list of its corner points, and the mesh as the three counts. Lists count from 1.
+#: ### Parameters
+#: - `c`: a name of a 3D value (also a rope, chain or tentacle).
+#: ### Return value
+#: A list (shown as Out), or, inside an expression, a list of points, pairs or polygons, or the counts.
+#: ### Errors and messages
+#: - `… has no mesh`: the name is not a mesh object (the facet statement).
+#: ### Notes
+#: In the facet statement `c/polygons` lists vertex indices; inside an expression it lists the corner points. The other facets of the `/` form (`/size`, `/file`, `/colors`, `/pins`, `/frames`, `/fps`, `/shader`) belong to pictures and are described elsewhere. Specification 4.8, item 5.
+#: ### Example
+#:     c = cube 2;
+#:     c/mesh                     # forms/parts.ff: {vertices -> 8, edges -> 12, polygons -> 6}
+#:     p = c/vertices[3]          # forms/values.ff: part(c, 'vertices')[(3)-1]
+#:     f = polygon(c/polygons[1])
+#: ### See also
+#: /(3FFCORE), /size(3FFCORE), polygon(3FFCORE), cube(3FFCORE), mesh_facet(3FFENGINE), part(3FFENGINE)
+
+#: ## at
+#: ### Summary
+#: the keyword of place: where a value stands, or the centre an operation works about
+#: ### Synopsis
+#:     shape ... at (x, y, z)
+#:     shape ... at p
+#:     move v at (x, y, z)
+#:     turn v by a about z at (x, y, z)
+#: ### Description
+#: After a word of the language, a keyword ends the value before it and starts its own; the reader's `_split_keywords` splits the sentence there, outside brackets, and `_atom` writes each as a Python keyword argument: `cube 2 at (1, 0, 0)` is `cube(2, at=Vec(1, 0, 0))`. Keywords may come in any order.
+#:
+#: `at` places a value: the centre of a cube, ball, cylinder, cone, torus, capsule, disc, plane, text, grid or solid, the start of the axes, the origin of a line, curve or polygon, the place of a graph. For `move` it is the place to move to (in place of moving `by` a step); for `turn` and `scale` it is the centre to turn or scale about (left out, the value's own place); for `mirror` it is a point of the mirror plane. Left out, a shape stands at the origin.
+#:
+#: The English forms of the torus, the Platonic solids, the knots and the surfaces read `at` themselves, with `centred at`, `placed at`, `positioned at` or `located at`.
+#: ### Parameters
+#: - the value after it: a point, a vector `(x, y, z)` or a name, in metres.
+#: ### Errors and messages
+#: A function that takes no place (`point`, the parametric and implicit forms) stops the run with a Python `TypeError`.
+#: ### Example
+#:     b = ball 0.5 at (0, 0, 1)          # forms/solids.ff
+#:     five = {tetrahedron 1 at (0, 0, 0), hexahedron 1 at (2, 0, 0)}
+#: ### See also
+#: by(3FFCORE), to(3FFCORE), move(3FFCORE), ⊙(3FFCORE), _split_keywords(3FFREADER), _atom(3FFREADER)
+
+#: ## by
+#: ### Summary
+#: the keyword of amount: how far, how much or how many, for an operation
+#: ### Synopsis
+#:     move v by (dx, dy, dz)
+#:     turn v by 45° about z
+#:     scale v by k
+#:     array v n by (dx, dy, dz)
+#:     bevel v by w
+#:     truncate v by t
+#:     shear v by k along x per z
+#: ### Description
+#: `by` gives an operation its amount: the step of `move` (a vector), the angle of `turn` (degrees written with `°` become radians), the factor of `scale` (one number, or three), the step between copies of `array` and `copy`, how far back `bevel` cuts each edge (metres), how far along each edge `truncate` cuts (a fraction below 1/2), the factor of `shear`, and the number of levels of `smooth` and `subdivide`.
+#:
+#: A value after `by` may hold operators: `move c by x + 1` moves c by x + 1, since the reader keeps an operator after a keyword with that keyword's value.
+#: ### Parameters
+#: - the value after it: a number, an angle or a vector.
+#: ### Notes
+#: `by` is not a size word for a shape: `donut 2 by 0.5` is not a torus of radii 2 and 0.5 (it stops with the not-understood message), and `a 3 by 4 grid graph` is read by its own pattern. The keyword `step` (also in KEYWORDS) is the distance between lines of a `grid`: `grid 4 step 0.5`. The block form `step N (title):` is a different thing, described on its own page.
+#: ### Example
+#:     move c by (0, 3, 0)               # move(c, by=Vec(0, 3, 0))
+#:     turn c by 45° about z             # turn(c, by=45 * DEG, about='z')
+#:     array b 5 by (0.6, 0, 0)          # forms/repeats.ff
+#: ### See also
+#: at(3FFCORE), about(3FFCORE), levels(3FFCORE), move(3FFCORE), turn(3FFCORE), scale(3FFCORE), step(3FFCORE), grid(3FFCORE), _terms(3FFREADER)
+
+#: ## about
+#: ### Summary
+#: the keyword of axis: what a value turns about
+#: ### Synopsis
+#:     turn v by a about x
+#:     turn v by a about (ax, ay, az)
+#: ### Description
+#: `about` names the axis of `turn`: `x`, `y` or `z`, or a direction vector. The axis passes through the value's own place, or through `at`. A single letter x, y or z after `about` is passed as the word (`about='z'`), not as a name; anything else is read as a value. Default: z.
+#: ### Parameters
+#: - the axis: `x`, `y`, `z` or a vector.
+#: ### Example
+#:     turn c by 45° about z                       # turn(c, by=45 * DEG, about='z')
+#:     turn c by 90° about (1, 1, 0)
+#: ### See also
+#: turn(3FFCORE), by(3FFCORE), at(3FFCORE)
+
+#: ## size
+#: ### Summary
+#: the keyword of overall size for a shape, in place of its first number
+#: ### Synopsis
+#:     cube size s
+#:     ball size r
+#:     text "words" size s
+#: ### Description
+#: `size` stands for a shape's main measure, where the engine takes it: the side of a `cube` (one number or three), the side of a `plane`, the radius of a `disc`, `ball` and `capsule`, and the height of the letters of `text`. `cylinder` and `cone` accept it and ignore it.
+#:
+#: For a torus `size` is one of `torus_english`'s words and means the outer diameter: `torus size 2` has R = 0.8 and r = 0.2. For a Klein bottle it is the height.
+#: ### Parameters
+#: - the value after it: a number in metres (three for a box).
+#: ### Errors and messages
+#: A shape that takes no size (`line`, `polygon`, the graphs) stops with a Python `TypeError`.
+#: ### Notes
+#: `size` after `/`, as in `photo/size`, is a facet of a picture and is another page.
+#: ### Example
+#:     cube size 3                    # cube(size=3)
+#:     w = text "Hoshino" size 0.5    # forms/more-shapes.ff
+#: ### See also
+#: radius(3FFCORE), cube(3FFCORE), text(3FFCORE), torus(3FFCORE), /size(3FFCORE)
+
+#: ## radius
+#: ### Summary
+#: the keyword of radius for round shapes
+#: ### Synopsis
+#:     ball radius r
+#:     cylinder radius r height h
+#:     cone radius r height h
+#:     capsule radius r height h
+#:     disc radius r
+#: ### Description
+#: The radius of a `disc`, `ball`, `sphere`, `cylinder`, `cone` (its base) or `capsule`, in metres. For these the first bare number is the radius too, so `ball 0.5` and `ball radius 0.5` are the same. In the English forms `radius` is also read by the torus (the major radius), the knots and the Möbius strip.
+#: ### Parameters
+#: - the value after it: a number in metres.
+#: ### Example
+#:     y = cylinder radius 0.5 height 2          # forms/solids.ff
+#:     a cinquefoil knot of radius 2
+#: ### See also
+#: height(3FFCORE), size(3FFCORE), ball(3FFCORE), cylinder(3FFCORE), torus(3FFCORE)
+
+#: ## height
+#: ### Summary
+#: the keyword of height for upright shapes
+#: ### Synopsis
+#:     cylinder radius r height h
+#:     cone radius r height h
+#:     capsule radius r height h
+#: ### Description
+#: The height along z of a `cylinder` or `cone` (default 2), or the whole length of a `capsule`, its round ends included (default 2). The shape is centred on its place, so it reaches h/2 above and below.
+#: ### Parameters
+#: - the value after it: a number in metres.
+#: ### Example
+#:     k = cone radius 1 height 1.5          # forms/solids.ff
+#: ### See also
+#: radius(3FFCORE), cylinder(3FFCORE), cone(3FFCORE), capsule(3FFCORE)
+
+#: ## sides
+#: ### Summary
+#: designed, not yet implemented: the number of sides of a shape
+#: ### Synopsis
+#:     shape ... sides n
+#: ### Description
+#: `sides` is in the reader's KEYWORDS, so `polygon (p, q, r) sides 5` is split and written as `polygon(…, sides=5)`; but no primitive or operation of the engine takes a `sides` argument, so the run stops with a Python `TypeError`. No notebook uses it.
+#: ### Parameters
+#: - the value after it: a whole number.
+#: ### Errors and messages
+#: - a Python `TypeError` (an unexpected keyword argument `sides`).
+#: ### See also
+#: polygon(3FFCORE), segments(3FFCORE)
+
+#: ## along
+#: ### Summary
+#: the keyword of path or axis: what copies and sweeps follow, or the axis a shear moves along
+#: ### Synopsis
+#:     copy v n along s
+#:     sweep profile along s
+#:     shear v by k along x per z
+#: ### Description
+#: For `copy` and `sweep`, `along` names a line or curve (any value that keeps its path, such as `line`, `curve`, `bezier`, a parametric curve or a knot): `copy b 8 along s` puts eight copies equally spaced along s, ends included; `sweep 0.1 along s` makes a tube of radius 0.1 along it, and `sweep (polygon (…)) along s` sweeps a flat shape. For `shear` it is the axis the points move along; a single x, y or z is passed as the word.
+#:
+#: In the English forms `along` also gives a direction (`half-line from p along v`).
+#: ### Parameters
+#: - the value after it: a path, or for `shear` an axis.
+#: ### Errors and messages
+#: - `… is not a line or curve`: the value has no path.
+#: ### Example
+#:     copy b 8 along s                 # copy(b, 8, along=s)
+#:     tq = sweep 0.14 along triquetra(0.4)          # forms/celtic.ff
+#: ### See also
+#: copy(3FFCORE), sweep(3FFCORE), shear(3FFCORE), per(3FFCORE), ⊗(3FFCORE)
+
+#: ## thickness
+#: ### Summary
+#: the keyword of a torus's thickness: the diameter of its tube
+#: ### Synopsis
+#:     torus R thickness d
+#:     a donut 0.5 thick
+#: ### Description
+#: `thickness` is twice the minor radius. It is read by `torus_english` (with `tube diameter`, `pipe diameter` and `… thick`), which passes it to the engine as `tube = thickness / 2`. No other shape takes it.
+#: ### Parameters
+#: - the value after it: a number in metres.
+#: ### Example
+#:     t = torus 1 thickness 0.5          # forms/more-shapes.ff: torus(radius=(1), tube=(0.5)/2)
+#: ### See also
+#: torus(3FFCORE), radius(3FFCORE), torus_english(3FFREADER)
+
+#: ## levels
+#: ### Summary
+#: the keyword of how many times a value is subdivided
+#: ### Synopsis
+#:     smooth v levels n
+#:     subdivide v levels n
+#: ### Description
+#: The number of subdivision levels of `smooth` (rounded; default 2) and `subdivide` (more faces, the same shape; default 1). Each level splits every face in four. `by` gives the same number.
+#: ### Parameters
+#: - the value after it: a whole number.
+#: ### Example
+#:     smooth c levels 3          # smooth(c, levels=3)
+#: ### See also
+#: smooth(3FFCORE), subdivide(3FFCORE), by(3FFCORE)
+
+#: ## width
+#: ### Summary
+#: the keyword of width: of a bevel, in a first design; of a Möbius strip, in English
+#: ### Synopsis
+#:     bevel v by w width w2
+#:     a Möbius strip of radius 1 and width 0.4
+#: ### Description
+#: `width` is in KEYWORDS for `bevel`: the engine's first `bevel` took `width` in place of `by`. A second `bevel` further down the same file replaces it and takes only `by` and `segments`, so `bevel c by 0.1 width 0.2` now stops with a Python `TypeError`.
+#:
+#: In the English of the Möbius strip, `width` (or `… wide`) is the band's width, read by `surface_english`; for the torus `width` and `wide` are the outer diameter.
+#: ### Parameters
+#: - the value after it: a number in metres.
+#: ### Errors and messages
+#: - a Python `TypeError` (an unexpected keyword argument `width`) for `bevel`.
+#: ### Notes
+#: Two functions named `bevel` stand in `ff_form_blender.py`; only the second is used. The first, with `width`, is dead code.
+#: ### Example
+#:     m2 = a mobius strip of radius 1 and width 0.4          # forms/mobius.ff
+#: ### See also
+#: bevel(3FFCORE), mobius(3FFCORE), segments(3FFCORE)
+
+#: ## depth
+#: ### Summary
+#: the keyword of the thickness of 3D text
+#: ### Synopsis
+#:     text "words" size s depth d
+#: ### Description
+#: How thick the letters of `text` are, as a fraction of their size: the letters are extruded d × size / 2 to each side. Default 0.1.
+#: ### Parameters
+#: - the value after it: a number.
+#: ### Example
+#:     text "Hi" size 0.5 depth 0.2          # text('Hi', size=0.5, depth=0.2): 0.1 m thick
+#: ### See also
+#: text(3FFCORE), size(3FFCORE)
+
+#: ## to
+#: ### Summary
+#: the keyword of destination: where a value is moved, or what it is exported to
+#: ### Synopsis
+#:     move v to (x, y, z)
+#:     export v to png
+#:     export v to "name.glb"
+#: ### Description
+#: For `move`, `to` is the same as `at`: the place the value is moved to. For `export` it is the format (`glb`, `png`, `gif`) or a file name. A lower-case word after `to` is passed as the word itself (`to='png'`), not as a name.
+#:
+#: Other uses of the word are read by their own patterns before keywords are split: `line from a to b`, `table … for i from 1 to 5`, `the shortest path in g from 1 to 7`.
+#: ### Parameters
+#: - the value after it: a place, a format or a file name.
+#: ### Errors and messages
+#: Because a lower-case word is taken as a word, `move c to p` with a named point p passes the text `'p'`, and the run stops with a Python `ValueError`; write `move c at p` or `move c to (x, y, z)`.
+#: ### Example
+#:     move c to (1, 1, 0)          # move(c, to=Vec(1, 1, 0))
+#:     export c to png              # export(c, to='png')
+#: ### See also
+#: at(3FFCORE), move(3FFCORE), export(3FFCORE)
+
+#: ## over
+#: ### Summary
+#: a reserved keyword: no shape or operation takes it; the forms that use the word read it themselves
+#: ### Synopsis
+#:     animate expression for t from a to b over s s
+#:     map f over xs
+#: ### Description
+#: `over` is in KEYWORDS, so after a word of the language it ends the value before it; but no primitive or operation takes an `over` argument, and `cube 2 over 3` stops with a Python `TypeError`. The two sentences that use the word are read by their own patterns in `to_python` before keywords are split: `animate … over 2 s` (the length of the motion in seconds, default 2) and `map f over xs`.
+#: ### Parameters
+#: - the value after it.
+#: ### Errors and messages
+#: - a Python `TypeError` (an unexpected keyword argument `over`) after a shape or an operation.
+#: ### Example
+#:     map f over {1, 2, 3}          # map(f, [1, 2, 3])
+#: ### See also
+#: map(3FFCORE), with(3FFCORE), to_python(3FFREADER)
+
+#: ## with
+#: ### Summary
+#: a linking keyword: dropped when another keyword follows it
+#: ### Synopsis
+#:     shape ... with keyword value
+#: ### Description
+#: `with` is in KEYWORDS so that it may stand before another keyword: `polyhedron "cube" with edge 1` splits into an empty `with` part and `edge 1`, and the empty part is dropped, giving `polyhedron('cube', edge=1)`. With a value of its own, as in `cube 2 with 3`, it becomes `with=3`, which is not valid Python (`with` is a Python word), and the run stops with a `SyntaxError`.
+#:
+#: Most English forms read `with` themselves before keywords are split: the torus, the solids (`with edge 1.5`), the graphs (`with 6 nodes`, `with edges`), the knots (`with a tube`), opacity (`with opacity 0.4`) and line widths (`with thin lines`).
+#: ### Errors and messages
+#: - a Python `SyntaxError` when `with` has a value of its own.
+#: ### Example
+#:     polyhedron "cube" with edge 1          # polyhedron('cube', edge=1)
+#: ### See also
+#: over(3FFCORE), edge(3FFCORE), _split_keywords(3FFREADER)
+
+#: ## edge
+#: ### Summary
+#: the keyword of edge length for the Platonic solids
+#: ### Synopsis
+#:     polyhedron "kind" edge e
+#:     tetrahedron edge e
+#:     a regular icosahedron with edge e
+#: ### Description
+#: The length of each edge of a Platonic solid; default 1. In place of it `across` gives the diameter of the sphere through the corners. The English forms also read `with an edge of e` and `e on each edge`.
+#: ### Parameters
+#: - the value after it: a number in metres.
+#: ### Example
+#:     hexahedron edge 2                          # hexahedron(edge=2)
+#:     i2 = a regular icosahedron with edge 1.5   # forms/platonic.ff
+#: ### See also
+#: across(3FFCORE), polyhedron(3FFCORE), tetrahedron(3FFCORE)
+
+#: ## across
+#: ### Summary
+#: the keyword of a solid's diameter, or of the plane a value is mirrored in
+#: ### Synopsis
+#:     icosahedron across d
+#:     a dodecahedron 2 across
+#:     mirror v across x
+#:     mirror v across (a, b, c) at p
+#: ### Description
+#: For a Platonic solid `across` is the diameter of the sphere through its corners, in place of the edge. For `mirror` it names the mirror plane: `across x` is the plane x = 0, and a vector is the plane's normal (through `at`, default the origin). A single x, y or z after `across` is passed as the word.
+#:
+#: For the torus `across` (and `… across`) is the outer diameter, read by `torus_english`.
+#: ### Parameters
+#: - the value after it: a number in metres, or an axis or a normal.
+#: ### Example
+#:     d2 = a dodecahedron 2 across          # forms/platonic.ff: dodecahedron(across=2)
+#:     mirror c across x                     # mirror(c, across='x')
+#: ### See also
+#: edge(3FFCORE), mirror(3FFCORE), polyhedron(3FFCORE)
+
+#: ## per
+#: ### Summary
+#: the keyword of the axis a shear is measured on
+#: ### Synopsis
+#:     shear v by k along x per z
+#: ### Description
+#: In `shear`, each point moves along one axis (`along`) by k times its coordinate on another (`per`): `shear c by 0.5 along x per z` moves x by 0.5 z. Default z. A single x, y or z is passed as the word.
+#: ### Parameters
+#: - the value after it: `x`, `y` or `z`.
+#: ### Errors and messages
+#: - `shear: the axis it moves along and the axis it is measured on must differ`.
+#: ### Example
+#:     shear c by 0.5 along x per z          # shear(c, by=0.5, along='x', per='z')
+#: ### See also
+#: shear(3FFCORE), along(3FFCORE), by(3FFCORE)
+
+#: ## segments
+#: ### Summary
+#: the keyword of how many faces round a bevelled edge
+#: ### Synopsis
+#:     bevel v by w segments k
+#: ### Description
+#: The number of segments of `bevel`: 1 (the default) cuts each edge off with one flat face; more round it.
+#: ### Parameters
+#: - the value after it: a whole number.
+#: ### Example
+#:     rounded = bevel (an icosahedron) by 0.08 segments 4          # forms/polyhedra.ff
+#: ### See also
+#: bevel(3FFCORE), by(3FFCORE), width(3FFCORE)

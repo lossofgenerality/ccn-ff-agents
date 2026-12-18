@@ -1,0 +1,56 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# manual/core-6-accretions-motion.ff · core-language pages: Free Form Accretions that move, and accretions on surfaces (13 December 2026)
+# Lines that begin with #: are page text: "## name" opens an entry, "### Section" one of its sections.
+
+
+#: ## moving for, time
+#: ### Summary
+#: an accretion that moves: grown again at every moment, with the name time in its rules
+#: ### Synopsis
+#:     tentacle(k, c) when k < 18 is rule: ball …, tentacle(k + 1, c) after (up 0.38, turn x a sin(2π × (time/2 - k/9) + c));
+#:     swim = grow hydra depth 22, seed s, moving for 4 s
+#: ### Description
+#: In a rule, `time` is the moment, in seconds, at which the shape is grown; without `moving for` it is 0. `moving for T s` grows the shape again twelve times a second, from time 0 to time T, always with the same seed, so that every random choice falls out alike and only what depends on time changes. The view plays the moments in a loop, easing between them.
+#:
+#: The shape must keep its parts as it moves: time may change places, turns, sizes and colours, but not a condition, a repeat's count, or whether a shape is smaller than the minimum size. In the browser each kind of shape is sent once, with every shape's frame at every moment; in the 3D runtime each shape is its own object, its place, turn and size keyed at every moment.
+#: ### Errors and messages
+#: - `at 0.25 s the shape has other parts than at 0 s: keep time out of conditions, repeats and minimum sizes, …`.
+#: - `… shapes at … moments is too much for the page; grow fewer shapes …`: more than 150,000 shape-moments.
+#: - `moving for and unfolding over cannot be used together`.
+#: ### Notes
+#: A motion that is to loop without a jump should repeat itself in T: a sine of period T/n does.
+#: ### Example
+#:     walk = grow crawler depth 12, moving for 2 s
+#: ### See also
+#: grow … depth(3FFCORE), which(3FFCORE), unfolding over(3FFCORE), grow_moving(3FFENGINE)
+
+#: ## which
+#: ### Summary
+#: in a repeat, which copy is being made: 0, 1, 2, …
+#: ### Synopsis
+#:     crawler is rule: body, 8 × (turn z 45) hip(which) after (turn z 22.5);
+#: ### Description
+#: Inside `n × (step) call`, the name `which` is the number of the copy, from 0, in the call's arguments and its `after`. It gives each copy its own character, as a phase: `hip(which)` lets the legs of a crawler step in turn. A rule's own parameter named `which` takes precedence.
+#: ### See also
+#: × (repeat)(3FFCORE), moving for(3FFCORE)
+
+#: ## on … at … places, place, normal, number
+#: ### Summary
+#: grow an accretion on the surface of another shape: one start at every place, standing on the surface
+#: ### Synopsis
+#:     ring = grow coral(sqrt(place[1]^2 + place[2]^2) - 2) on torus (3, 1) at 300 places depth 9, seed s
+#:     planet = grow spike on ball 3 at n places depth 6, surface colour (0.4, 0.3, 0.2)
+#:     lawn = grow tuft on box (8, 5, 0.6) at n places depth 8
+#:     post = grow vine on cylinder (1, 4) at 80 places depth 12
+#: ### Description
+#: The surfaces are `ball r`, `torus (R, r)` (ring and tube radii), `box (a, b, c)` (or one size for a cube) and `cylinder (r, h)`, all centred on the origin with z up. Each start stands on the surface: its up is the outward normal, and it is turned about the normal at random (by the seed), so that the accretions lean every way. The shape grown upon is drawn too, in grey unless `surface colour c` is given.
+#:
+#: The places are spread evenly over the area: on a ball by the golden angle, place k of n at height 1 − (2k + 1)/n; on the others at random, in proportion to area, so that the outer side of a torus, where there is more surface, has more of them. In the start's arguments, `place` is the point, `normal` the normal, and `number` the place's number, from 1.
+#: ### Errors and messages
+#: - `on …: accretions grow on a ball, a torus, a box or a cylinder`.
+#: - `on torus (R, r): the tube r must be thinner than the ring R`.
+#: - `grow … for … in and grow … on … cannot be used together`.
+#: ### Example
+#:     planet = grow spike on ball 3 at 300 places depth 6, seed 5
+#: ### See also
+#: grow … depth(3FFCORE), surface(3FFENGINE)

@@ -1,0 +1,58 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# language/04-equations.ff · The core language, chapter 4: comparisons, equations and held phrases (17 December 2026, at CCN's request).
+#   Last updated 17 December 2026. Part I of the book /book/core/. The rules are those of the specification, section 4.34
+#   (CCN's decisions of 16 and 17 December 2026). Every Out below was printed by Free Form itself.
+
+#@ xwy7ry
+#: # Comparisons, equations and held phrases
+#: The sign `=` has one meaning **inside** a phrase: the two sides are compared. At the **head** of a sentence, after a plain name, the naming word comes first (`is`, or `=`), and the rest is the phrase. So `ok is 2 + 2 = 4` names ok, and its phrase `2 + 2 = 4` is a comparison, worked out at once. The books write `is` for such lines, so that no line shows two signs of equality.
+
+#@ u32uf4
+#: ## 1. A comparison is true or false
+#: When both sides can be worked out, the comparison is decided at once and gives `true` or `false`. Numbers are counted equal when they agree to twelve significant figures, so that the small errors of decimal arithmetic do not make `0.1 + 0.2 = 0.3` false. The comparisons `<`, `>`, `≤` and `≥` are read in the conditions of `if` and `table` (chapters 2 and 3); named with `is` they are not yet read by the browser's engine, a gap recorded for mending.
+
+#@ w7j7u7
+step 1 (comparisons):
+  ok is 2 + 2 = 4    # Out: true
+  wrong is 2 + 2 = 5    # Out: false
+  close is 0.1 + 0.2 = 0.3    # Out: true
+  far is 0.1 + 0.2 = 0.4    # Out: false
+
+#@ b5enj8
+#: ## 2. An equation of unknown functions stays an equation
+#: When a side holds a function that has no value, shown by a derivative mark (′ ″ ‴), a dot, ∂, Δ or d/dx, the comparison cannot be decided. The line then remains an **equation**, a value of its own, until a `solve` sentence uses it (the book *Differential equations*). Several equations at once are written as a list in braces.
+
+#@ kt2cbc
+step 2 (equations that stay equations):
+  growth is y′ = y    # Out: y′ = y
+  decay is y′ = −k y;
+  circle is {x′ = y, y′ = −x}    # Out: {x′ = y, y′ = −x}
+
+#@ dysa3y
+#: ## 3. A phrase held until it is activated
+#: `inactive[phrase]` keeps a phrase from being worked inside the program until `activate` works it out. Printed, it is shown worked out, in the notebook's own language (CCN's decision, 17 December 2026, 00:05). An `=` inside it compares.
+
+#@ xtr29h
+step 3 (inactive and activate):
+  h = inactive[2 + 3 × 4]    # Out: 14
+  activate h    # Out: 14
+  t = inactive[2 + 2 = 4]    # Out: true
+
+#@ kvw3db
+#: ## 4. A phrase held exactly as written
+#: `holdform[phrase]` performs no evaluation at all: it keeps the phrase as written, and prints it so, which is what a formula on a page requires. `release` works it out.
+
+#@ 8w29xz
+step 4 (holdform and release):
+  f = holdform[2 + 3 × 4]    # Out: 2 + 3 × 4
+  release f    # Out: 14
+  q = holdform[6/2]    # Out: 6/2
+  release q    # Out: 3.0
+
+#@ xtatua
+#: ## 5. The two held forms side by side
+#: | phrase | printed | worked out by |
+#: |---|---|---|
+#: | `inactive[6/2]` | `3` | `activate` |
+#: | `holdform[6/2]` | `6/2` | `release` |
+#: A held form passed to a later step keeps its text; it is released in the step that wrote it. The four words are a first set, open to revision (specification 4.34, item 8).

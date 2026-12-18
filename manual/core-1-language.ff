@@ -1,0 +1,1237 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# manual/core-1-language.ff · the core language, group 1: sentences, naming, values, vectors, lists, operators, the symbolic core, marks and views, steps and rules (3ffcore)
+# What a user writes in a .ff notebook, page by page, in the order a reader should meet it. Code lines are indented by four spaces.
+# Lines that begin with #: are page text: "## name" opens an entry, "### Section" one of its sections.
+
+
+#: ## sentence
+#: ### Summary
+#: one line of a notebook: how a .ff file is made of sentences, and how each is read, run and answered
+#: ### Synopsis
+#:     step 1 (a name and its value):
+#:       f = 1
+#:       g is 2;
+#:       g
+#: ### Description
+#: A Free Form notebook is a plain text file whose name ends in `.ff`; the notebooks of the laboratory live in `forms/`. Every line that is not blank and not only a comment is a sentence. A sentence stands under a step line, `step N (title):`, or under a rule block, `always:` or `never:`; a sentence anywhere else is refused. Indentation is free: a line under a step belongs to that step at any indent.
+#:
+#: The reader reads each sentence by its whole form. It tries its patterns in a fixed order (the table `STATEMENTS`) and takes the first that matches the entire sentence. It never guesses: a sentence that matches no pattern is reported with its line, and nothing of it runs. Before the patterns are tried, a few typed signs are made plain: the minus signs `−` and `–` become `-`, the arrow `→` becomes `->`, the times sign `×` becomes the letter `x`, and a typographic apostrophe becomes `'`.
+#:
+#: A sentence that gives a value (`2 + 3`, `cube 2`, `c = cube 2 at (1, 0, 0)`) is turned into one Python expression by the reader (`to_python`), and the engine evaluates it in the 3D runtime. The editor shows that Python under the sentence, so that a reader can always see what a sentence became. Without a closing `;` the value is shown in a box headed OUT, numbered by its place: 1.2 is step 1, sentence 2. With `;` it runs and shows nothing.
+#:
+#: A sentence may run over several lines: a line that ends in `,` or `;` goes on to the next, unless it is already a finished, quiet value sentence (see `;`). A run stops at the first sentence that fails, and says why; the sentences before it keep their effect.
+#: ### Errors and messages
+#: - `a sentence outside a step or rule block`: the sentence stands above the first `step` line and outside `always:` or `never:`.
+#: - `the sentence does not end`: the last line of the notebook ends in `,` or `;` and is not a finished sentence.
+#: - `cannot read: no guess is made; say it another way`: no pattern matches the sentence.
+#: - `error: NameError: …`, `error: ValueError: …` and the like: the sentence was read, but its Python failed when it ran; the run stops there.
+#: ### Notes
+#: The language is untyped (the owner's rule, 10 December 2026): a name is never declared with a type, and the reader never says a value's type back. Spec 4.7 gives the grammar and 4.8 the rules of naming and output.
+#:
+#: `×` is a times sign: `2 × 3` is `2 * 3` (since 11 December 2026; before, it became the letter x). In sizes such as `18 × 10 mm` and `3 × 4 grid graph` it still reads as "by".
+#:
+#: A step marked "in your browser" on the site is worked out by the browser engine, which knows a small set of shapes and numbers; every other sentence needs the laboratory's 3D runtime.
+#: ### Example
+#:     step 1 (first):
+#:       c is rope;        # nothing shown
+#:       d = chain         # OUT 1.2: the chain, live in 3D
+#:       f is 1;           # nothing shown
+#:     step 2 (new):
+#:       f                 # OUT 2.1: 1
+#: ### See also
+#: =(3FFCORE), ;(3FFCORE), step(3FFCORE), read_lines(3FFREADER), to_python(3FFREADER), compile_op(3FFENGINE), run_plan(3FFENGINE)
+
+#: ## =, is, as
+#: ### Summary
+#: name a value: from this sentence on, the name holds the value written on the right
+#: ### Synopsis
+#:     name = expression
+#:     name is expression
+#:     name as expression
+#:     name = expression;
+#: ### Description
+#: `=`, `is` and `as` mean the same (the owner's rule, 10 December 2026): `a = b`, `a is b` and `a as b` each give the name a the value of b. A name is a word that starts with a letter and may hold letters, digits, `_` and `-` (`eye-midpoint`). The right side may be a value made there (`1`, `cube 2`, `rope`, `chain 3 m`) or another name.
+#:
+#: The reader tells the namings apart by the right side, and each becomes its own kind of sentence:
+#: - a plain number, `f = 1`: the name is set to that number;
+#: - another name, `a = b` (any word except a made thing such as `cylinder`, `ball`, `sphere`, `cone`, `cube`, `rope`, `chain`, `tentacle`, and except `photo`, `true` and `false`): a shares everything recorded for b, its value, picture, pins, points and function;
+#: - a bare `cylinder`, `ball`, `sphere`, `cone` or `cube`: a new object of the 3D runtime's standard size; `rope`, `chain` or `tentacle`: a new animated strand (see their own pages);
+#: - a picture file, `photo = photo.png` (a `.png`, `.jpg` or `.jpeg` path): the name of a picture, read only;
+#: - anything else: the expression is turned into Python, evaluated, and its value kept under the name. A 3D value becomes the object of that name in the scene; a number, vector, point or list is kept in the run's state, and a vector stays a vector.
+#:
+#: Naming a 3D value again keeps the old object, renamed `name (before)` and hidden. Operations never change their argument: `c2 = move c by (0, 3, 0)` leaves c where it was. `save as …` is not a naming, and `=` inside a condition (`if n = 0 then …`) compares, it does not name.
+#:
+#: `as` has a second use: followed by `a vector`, `a point` or `a list` it changes a value from one kind to another (`v as a list`), and names nothing; see `as_list`. A naming with `as` must therefore not end in one of those three words.
+#: ### Return value
+#: Without `;`, the value is shown as Out under the sentence (a 3D value live, in its own view); with `;`, nothing is shown.
+#: ### Errors and messages
+#: - `a list of 3D values cannot be named; join them: join {a, b}`: the right side gave a list of shapes inside a list that could not be joined into one.
+#: - `error: NameError: name 'x' is not defined`: the right side uses a name that holds nothing yet. In the symbolic core (designed) such a name would stay a symbol.
+#: ### Notes
+#: Spec 4.8.1 and 4.9. The reader turns `c is chain` and `c as chain` into `c = chain` before reading it. The editor echoes every naming as `name is expression`; it never says a type.
+#: ### Example
+#:     f = 1                    # OUT: 1
+#:     g is 2;                  # nothing shown
+#:     h as f                   # h is f
+#:     c is cube 1;
+#:     c = cube 2 at (1, 0, 0)  # the Python that runs: cube(2, at=Vec(1, 0, 0))
+#: ### See also
+#: :=(3FFCORE), ;(3FFCORE), f(x) =(3FFCORE), show(3FFCORE), as_list(3FFCORE), make_value(3FFENGINE)
+
+#: ## :=
+#: ### Summary
+#: name a value; today it reads exactly as `=`, and its delayed meaning in the symbolic core is only designed
+#: ### Synopsis
+#:     name := expression
+#:     name := image path
+#:     f(x) := expression
+#: ### Description
+#: Today `:=` is a fourth spelling of `=`: the expression is evaluated at once and the name holds the result. `x := 3` and `x = 3` give the same Python, and `f(x) := 2 x` defines the same function as `f(x) = 2 x`. Two older sentences of the face notebooks are written with it and read by their own patterns: `photo := image photo.png` names a picture file (read only, never written), and sentences such as `join-plane := plane of head-neck-cut` name a measured place.
+#:
+#: The symbolic core gives `:=` a meaning of its own, which is designed and not yet implemented: `x := expr` would keep expr unevaluated and evaluate it afresh at each use of x (delayed assignment), while `x = expr` evaluates it once, now. With patterns, `f(a, b) := expr` would become a rule that rewrites every matching `f(…)`.
+#: ### Notes
+#: The design: CCN's design of the symbolic core, section 4 (10 December 2026). A function body is already, in effect, delayed: it is kept as text and evaluated at each call with the names of that moment (see `f(x) =`).
+#: ### Example
+#:     x := 3                                     # the Python that runs: 3
+#:     photo := image photo.png      # a picture, read only
+#: ### See also
+#: =(3FFCORE), f(x) =(3FFCORE), symbol(3FFCORE), pattern(3FFCORE), +( )(3FFCORE)
+
+#: ## ;
+#: ### Summary
+#: end a sentence quietly: it runs and shows no output; at the end of an unfinished line it carries the sentence on
+#: ### Synopsis
+#:     c is cube 1;
+#:     f(x) = 2 x + 1;
+#:     photo★ 🏞️;
+#: ### Description
+#: A sentence that ends in `;` does its work and shows nothing: no OUT box appears under it (the owner's rule, 10 December 2026, as in other notebook languages). Without the `;` the same sentence shows its value. A function definition is always quiet.
+#:
+#: The `;` has a second, older use: a line that ends in `,` or `;` goes on to the next line, so that a long sentence may be broken (`use head parts a, b;` followed by `hide the rest`). The reader decides between the two by the form of the line (`quiet_end`): a line that is a value sentence (a naming, a function, a bare expression, a `move`, `turn` or `scale`, an `explain`, a `live` or cart-pole sentence) or that holds `★`, `🎞` or `🎥` is finished at its `;`; any other line ending in `;` is continued.
+#: ### Notes
+#: Spec 4.8.2. Several sentences may not share one line: `x = 3; y = 4` is not two sentences.
+#: ### Example
+#:     g is 2;          # nothing shown
+#:     g                # OUT: 2
+#:     use head parts Object_0, Object_1;
+#:       hide the rest  # one sentence over two lines
+#: ### See also
+#: =(3FFCORE), sentence(3FFCORE), quiet_end(3FFREADER)
+
+#: ## #
+#: ### Summary
+#: a comment: from `#` to the end of the line is for the reader of the notebook, not for the run
+#: ### Synopsis
+#:     sentence   # comment
+#:     # a line of comment
+#: ### Description
+#: A `#` starts a comment, which runs to the end of the line and is never read as language. A line that holds only a comment is skipped. One exception: `#` followed by exactly six hexadecimal digits is a colour (`colour c #ff8800`), not a comment.
+#:
+#: A comment after a sentence is kept with it. After a rule in an `always:` or `never:` block it becomes the rule's source and is cited when the rule stops a step (`keep nose fixed  # owner, 8 Dec 2026`); after a step's sentence it is kept in the step's report.
+#: ### Notes
+#: Spec 4.4.4 and 4.10.4. A colour such as `#ff8800` is kept on a continued line too (the line after one ending in `,` or `;`); before 11 December 2026 it was cut off there as a comment.
+#: ### Example
+#:     keep nose fixed  # owner, 8 Dec 2026
+#:     colour c #ff8800  # a colour, then a comment
+#: ### See also
+#: #:(3FFCORE), always(3FFCORE), _comment(3FFREADER)
+
+#: ## #:
+#: ### Summary
+#: page text: a comment line that the site shows as prose, so that a notebook can be read as a page
+#: ### Synopsis
+#:     #: # Heading
+#:     #: ## Smaller heading
+#:     #: Prose with **bold**, `code` and [a link](/home.ff).
+#:     #:
+#: ### Description
+#: To the reader a line that begins `#:` is a comment like any other: it is never run. The editor and the site show it as page text instead of as a grey comment, so that a notebook such as `help.ff` reads as a web page with runnable steps among its paragraphs. After the `#:`, a line beginning `# ` is a heading and `## ` a smaller heading; `**words**` are bold, `` `words` `` are code, and `[words](/path)` or `[words](https://…)` is a link (only those two kinds of address). A `#:` with nothing after it leaves a gap between paragraphs.
+#: ### Example
+#:     #: # Help
+#:     #: This page explains how to read a notebook.
+#:     step 1 (shapes and a number in your browser):
+#:       2 * pi
+#: ### See also
+#: #(3FFCORE), page_text(3FFIDE), Glyphs.view(3FFIDE)
+
+#: ## show
+#: ### Summary
+#: show the values of names: a bare name shows its value; `show a, b` shows several side by side
+#: ### Synopsis
+#:     name
+#:     a, b
+#:     show a, b
+#:     show (a, b)
+#: ### Description
+#: A sentence that is only a name shows that name's value as it is now (spec 4.8.2): a number as the number, a vector, point or list as written, and a 3D value as the object itself, live in its own view (it is written as a small glTF file for the editor). Several names separated by commas are shown one after another. `show a, b` (or `show (a, b)`) shows two or more values side by side.
+#:
+#: A name with nothing in it yet is answered `name: no picture yet`. A picture name shows the picture's file; a pinned name shows the place it was pinned at.
+#: ### Errors and messages
+#: - `cannot read: no guess is made; say it another way`: `show c` with a single name is not a sentence; write the bare name `c`.
+#: - `show (c)`, with one name in brackets, is read as a call of a function `show`, which does not exist, and fails when it runs.
+#: ### Notes
+#: A bare word is always read as a name to show; so a word the language does not know as a sentence (`then`, for example) is taken as a name.
+#: ### Example
+#:     c is cube 1;
+#:     c                # OUT: the cube, live in 3D
+#:     show c, b        # side by side
+#: ### See also
+#: =(3FFCORE), ★(3FFCORE), show_value(3FFENGINE), with_views(3FFIDE)
+
+#: ## explain=true
+#: ### Summary
+#: turn explanations on or off: answers say in full what they are, and every picture names its shader
+#: ### Synopsis
+#:     explain = true;
+#:     explain = false;
+#: ### Description
+#: `explain = true` sets one switch of the run, which holds from that sentence to the next `explain = …` (it is saved between steps like the rest of the run's state). It is off when a notebook starts. While it is on:
+#: - the answers of the facet sentences (`photo/size`, `cyl/shader`, `shaky/frames`) are whole sentences, such as `photo/size = 1280 × 960 px (width × height)`, instead of bare values;
+#: - every new 3D object names the shaders that drew it: its own shading, the renderer of its still picture and the shader of its live view (the owner's language rule, 9 December 2026);
+#: - every use of the forgetful map is written under the sentence that caused it: `forget (sort): the vector (1, 3, 0.5) became the list {1, 3, 0.5}`.
+#:
+#: The `;` is optional; the sentence shows nothing in either case. `explain = false` returns to bare values.
+#: ### Notes
+#: Spec 4.4.5.
+#: ### Example
+#:     explain = true;
+#:     photo/size       # photo/size = 1280 × 960 px (width × height)
+#:     sort (3, 1, 2)   # {1, 2, 3}, and a line saying that the vector was forgotten to a list
+#: ### See also
+#: /size(3FFCORE), forgetful map(3FFCORE), make_value(3FFENGINE)
+
+#: ## f(x) =, a(0) =
+#: ### Summary
+#: define a function by a formula, or give a sequence its starting values
+#: ### Synopsis
+#:     f(x) = expression;
+#:     g(x, y) = expression;
+#:     a(0) = value;
+#:     a(n) = expression in a(n - 1), …;
+#: ### Description
+#: `f(x) = 2 x + 1` defines a function f of one parameter x; `f(3)` then gives 7. Any number of parameters may be named, separated by commas, and `f() = …` has none. `is` and `:=` may stand for `=`. The body may be any expression of the language, so a function may give a number, a vector, a list or a 3D value (`h(r) = ball r`).
+#:
+#: The body is kept as Python text and evaluated at each call, with the parameters bound to the arguments and every other name as the notebook holds it at the moment of the call. A function may call itself.
+#:
+#: A sentence whose brackets hold whole numbers, `F(0) = 0`, gives a starting value instead: when F is called with exactly those arguments, that value is used and the rule is not. So a recurrence is written as its starting values and its rule, in any order. Results that are numbers, of calls whose arguments are numbers, are remembered, so `F(80)` of the Fibonacci rule is quick.
+#:
+#: A definition shows nothing, with or without `;`. The editor echoes it as `f is a function of x: f(x) = 2 x + 1`.
+#: ### Errors and messages
+#: - `f takes 1 value(s): x`: the call gave another number of arguments.
+#: - `F(5) is not given: F has values only for 0, 1`: F has starting values but no rule, and was called elsewhere.
+#: ### Notes
+#: The owner's plan of 10 December 2026, items 1 to 5; spec 4.9. A name defined with parameters is a function, never a value; to give a function without a name, write `x -> expression`.
+#: ### Example
+#:     f(x) = 2 x + 1;
+#:     f(3)                         # 7
+#:     f(f(3))                      # 15
+#:     shifted(v, d) = move v by (d, 0, 0);
+#:     F(0) = 0;
+#:     F(1) = 1;
+#:     F(n) = F(n - 1) + F(n - 2);
+#:     F(80)                        # 23416728348467685
+#: ### See also
+#: ->(3FFCORE), if … then … else(3FFCORE), table … for … in(3FFCORE), :=(3FFCORE), _user_function(3FFENGINE)
+
+#: ## ->, →
+#: ### Summary
+#: a function without a name: `x -> x^2` is the function that squares its argument
+#: ### Synopsis
+#:     x -> expression
+#:     x, y -> expression
+#:     (x -> expression)
+#: ### Description
+#: `x -> body` (or `x → body`) is a function of x, written where a value may stand: it may be named (`sq = x -> x^2`), passed to `map` or `iterate`, or kept in a list. Several parameters are separated by commas, `x, y -> x + y`. Brackets around the whole, `(x -> x^2)`, set it apart inside a longer expression. The reader turns it into a Python `lambda`.
+#: ### Notes
+#: Brackets around the parameters alone are not read: `(x, y) -> x + y` is taken as the vector `(x, y)` followed by stray signs, and fails. Write `x, y -> x + y`.
+#:
+#: The sign `↦` is read the same way when its left side is a bare name, so `t ↦ inner diameter 1` becomes a function of t, not the symbolic replacement; see `↦`.
+#:
+#: In the symbolic core (designed), `a -> b` would also be an immediate rewriting rule.
+#: ### Example
+#:     sq = x -> x^2                          # (lambda x: x ** 2)
+#:     map (x -> x^2) over {1, 2, 3}          # {1, 4, 9}
+#:     L(r) = iterate (x -> r * x * (1 - x)) from 0.2 12 times;
+#: ### See also
+#: f(x) =(3FFCORE), map(3FFCORE), iterate(3FFCORE), ↦(3FFCORE), :>(3FFCORE)
+
+#: ## if … then … else
+#: ### Summary
+#: a value chosen by a condition: the first value where the condition holds, the second where it does not
+#: ### Synopsis
+#:     if condition then value else value
+#: ### Description
+#: `if n = 0 then 1 else n * f(n - 1)` is the first value when the condition holds and the second when it does not; only the chosen value is evaluated. Both branches are required.
+#:
+#: In a condition `=` compares (it never names). The comparisons are `=`, `≠` (also `/=` or `!=`), `<`, `>`, `≤` (`<=`) and `≥` (`>=`); conditions are joined with `and` and `or` and turned round with `not`, and brackets group them. The same conditions follow `if`, `where` or `when` in a `table`.
+#:
+#: An `if` stands inside an expression: in a naming, a function body or a table. A sentence that begins with `if`, or a bare comparison such as `a ≠ b`, is not read.
+#: ### Errors and messages
+#: - `cannot read: no guess is made; say it another way`: the sentence begins with `if`, or is a comparison standing alone.
+#: ### Example
+#:     C(n, k) = if k = 0 or k = n then 1 else C(n - 1, k - 1) + C(n - 1, k);
+#:     y = if n = 0 then 1 else 2     # ((1) if (n == 0) else (2))
+#: ### See also
+#: f(x) =(3FFCORE), table … for … in(3FFCORE), condition(3FFREADER)
+
+#: ## °, π
+#: ### Summary
+#: numbers as written on paper: degrees, pi, and the signs of arithmetic
+#: ### Synopsis
+#:     45°
+#:     2 π
+#:     0.85
+#:     1e-3
+#: ### Description
+#: A number is written with digits, with an optional decimal point and exponent (`0.85`, `1e-3`). `°` after a number turns degrees into the radians the 3D runtime works in: `45°` is `45 * DEG`, where `DEG` is π/180. `π` is the number pi, and a number written before it multiplies it: `2 π` is `2 * pi`. `pi` may be typed instead. The usual functions `sin`, `cos`, `tan`, `sqrt`, `exp`, `log` and `abs` are known, and may take their argument without brackets: `sin x`, `2 sin x`.
+#:
+#: Arithmetic is written as on paper (spec 4.9.2): `2 x + 1`, `2(x + 1)`, `x^2`. See the pages of `+`, `-`, `*`, `/` and `^`.
+#: ### Example
+#:     turn c by 45° about z      # turn(c, by=45 * DEG, about='z')
+#:     2 π                        # 6.283185307179586
+#: ### See also
+#: *(3FFCORE), ^(3FFCORE), turn(3FFCORE)
+
+#: ## (x,)
+#: ### Summary
+#: a vector: round brackets with a comma make an ordered, fixed collection of entries
+#: ### Synopsis
+#:     (a, b, c)
+#:     (x,)
+#:     v[i]
+#: ### Description
+#: Round brackets that hold a comma make a vector: `(1, 3, 0.5)` is a vector of three numbers, and `(x,)` is a vector of one entry, the value of x. The comma decides: `(5)`, without one, is only grouping and gives the number 5. A vector keeps whatever it holds: a vector of two points is a vector, not a list. Its entries are counted from 1, `v[1]` being the first.
+#:
+#: In Python a vector is a `Vec`, a tuple with a type of its own, so that it is never mistaken for a list. A named vector stays a vector between sentences and between steps. A vector becomes a list only through the forgetful map, `forget`, which the list operations call for themselves (`sort v`, `sum v`).
+#: ### Notes
+#: The owner's rules of 11 December 2026: `(x,)` declares a vector; `{ }` is a list; a list becomes a vector only when that is asked for, and the change can fail; a vector goes to a list only through `forget`.
+#:
+#: `+` between two vectors joins their entries end to end, as Python does with tuples, and the result is a plain tuple: `(1, 2) + (3, 4)` is `(1, 2, 3, 4)`, not `(4, 6)`. For sums of coordinates write points: `point (1, 2) + point (3, 4)`.
+#: ### Example
+#:     v = (1, 3, 0.5)        # Vec(1, 3, 0.5)
+#:     x = 7
+#:     u = (x,)               # Vec(x): the vector (7)
+#:     v[2]                   # 3
+#: ### See also
+#: (5)(3FFCORE), the empty vector(3FFCORE), vector(3FFCORE), forget(3FFCORE), forgetful map(3FFCORE), { }(3FFCORE), Vec(3FFVEC)
+
+#: ## (5)
+#: ### Summary
+#: grouping: round brackets without a comma hold one expression and give its value, never a vector
+#: ### Synopsis
+#:     (expression)
+#: ### Description
+#: Brackets without a comma group: `(5)` is the number 5, `(x)` is the value of x, `2(x + 1)` is 2 times x + 1. They are needed wherever a value with keywords is joined, cut or repeated, so that the rest of the sentence does not belong to the last keyword: `(torus 1 thickness 0.3) - (cube 3 at (0, -1.5, 0))`.
+#:
+#: A vector of one entry is written with a comma, `(5,)`, or in words, `vector (5)`.
+#: ### Example
+#:     (5)                    # 5
+#:     (cube 1) * 2           # the cube scaled by 2
+#: ### See also
+#: (x,)(3FFCORE), vector(3FFCORE)
+
+#: ## the empty vector
+#: ### Summary
+#: the vector with no entries, said in words
+#: ### Synopsis
+#:     the empty vector
+#:     empty vector
+#: ### Description
+#: `the empty vector` (or `empty vector`) is the vector of no entries, `Vec()`. It has to be said in words, because `()` would be empty grouping. It prints as `()`. Forgotten to a list it is the empty list `{}`.
+#: ### Example
+#:     e = the empty vector     # Vec()
+#:     forget e                 # {}
+#: ### See also
+#: (x,)(3FFCORE), vector(3FFCORE), forget(3FFCORE)
+
+#: ## vector
+#: ### Summary
+#: a vector said in words: `vector (5)` has the one entry 5; `vector {1, 2}` makes a list a vector
+#: ### Synopsis
+#:     vector (5)
+#:     vector (1, 2)
+#:     vector {1, 2}
+#: ### Description
+#: `vector` makes a vector from what follows it. Given a single number or value, it makes a vector of one entry, so `vector (5)` is the vector (5), where `(5)` alone would be the number 5. Given a vector, it gives the same vector; given a list, it makes the list a vector as `as a vector` does, and fails in the same way when an entry is not a number.
+#: ### Errors and messages
+#: - `a vector holds numbers only, and this list holds …`: a list with an entry that is not a number.
+#: ### Example
+#:     w = vector (5)         # vector(5): the vector (5)
+#:     vector {1, 2}          # (1, 2)
+#: ### See also
+#: vector(3FFVEC), as_vector(3FFCORE), (x,)(3FFCORE), the empty vector(3FFCORE)
+
+#: ## as_vector, as a vector
+#: ### Summary
+#: a list made a vector, on request; it fails unless every entry is a number
+#: ### Synopsis
+#:     xs as a vector
+#:     xs as vector
+#:     as_vector xs
+#: ### Description
+#: `{1, 3, 0.5} as a vector` gives the vector `(1, 3, 0.5)`. A list becomes a vector only when this is asked for, and only when every entry is a number (true and false do not count). A value that is already a vector is given back as it is. The reader turns `… as a vector` (with or without `a`) into a call of `as_vector`.
+#:
+#: This is not the inverse of `forget` in general: `forget` takes any vector to a list, but the way back exists only for lists of numbers.
+#: ### Errors and messages
+#: - `a vector holds numbers only, and this list holds …`: an entry is not a number; the value named is the first such entry.
+#: ### Example
+#:     l = {1, 3, 0.5}
+#:     l as a vector          # as_vector(l): (1, 3, 0.5)
+#: ### See also
+#: as_vector(3FFVEC), vector(3FFCORE), as_point(3FFCORE), forget(3FFCORE)
+
+#: ## as_point, as a point
+#: ### Summary
+#: a list of two or three numbers made a vector of coordinates
+#: ### Synopsis
+#:     xs as a point
+#:     as_point xs
+#: ### Description
+#: `{1, 2, 3} as a point` makes the list a vector, as `as a vector` does, and checks that it has two or three entries.
+#: ### Errors and messages
+#: - `a point has 2 or 3 coordinates, and this has …`: the list is too short or too long.
+#: - `a vector holds numbers only, and this list holds …`: an entry is not a number.
+#: ### Notes
+#: The result is a vector (`Vec`), not a point made by `point (…)`: it does not add and scale as a point does.
+#: ### Example
+#:     {1, 2, 3} as a point   # as_point([1, 2, 3]): (1, 2, 3)
+#: ### See also
+#: as_point(3FFVEC), as_vector(3FFCORE), point(3FFCORE)
+
+#: ## as_list, as a list
+#: ### Summary
+#: a vector made a list: another way of writing the forgetful map
+#: ### Synopsis
+#:     v as a list
+#:     v as list
+#:     as_list v
+#: ### Description
+#: `(1, 3, 0.5) as a list` is the list `{1, 3, 0.5}`. It is the forgetful map and nothing else: the reader turns `… as a list` into `forget(…)`, and the word `as_list` calls `forget` with the reason `as a list`. Like every use of `forget` it is recorded, and with `explain = true` it is shown under the sentence.
+#: ### Errors and messages
+#: - `forget is a map from vectors, and … is already a list`: the value was a list.
+#: ### Example
+#:     v as a list            # forget(v): {1, 3, 0.5}
+#:     as_list v              # as_list(v): the same, logged as "as a list"
+#: ### See also
+#: as_list(3FFENGINE), forget(3FFCORE), forgetful map(3FFCORE)
+
+#: ## forget
+#: ### Summary
+#: the forgetful map, in a notebook: `forget v` is the list of the entries of the vector v
+#: ### Synopsis
+#:     forget v
+#: ### Description
+#: `forget v` sends the vector v to the list of its entries, in order: `(1, 3, 0.5) ↦ {1, 3, 0.5}`. It is the only way a vector becomes a list. Each use is recorded with the vector, the list and the reason, printed to the run log, and, with `explain = true`, shown under the sentence.
+#: ### Errors and messages
+#: - `forget is a map from vectors, and … is already a list`.
+#: - `forget is a map from vectors, and … is not a vector`.
+#: ### Example
+#:     forget v                 # forget(v, …): [1, 3, 0.5], shown {1, 3, 0.5}
+#:     forget e                 # e the empty vector: {}
+#: ### See also
+#: forget(3FFVEC), forgetful map(3FFCORE), as_list(3FFCORE), as_vector(3FFCORE)
+
+#: ## forgetful map
+#: ### Summary
+#: the rule that a vector becomes a list only through `forget`, and that every such change is recorded
+#: ### Synopsis
+#:     forget v
+#:     v as a list
+#:     sort v
+#: ### Description
+#: A vector and a list are different values: a vector `(1, 3, 0.5)` is a fixed, ordered whole; a list `{1, 3, 0.5}` is a sequence to be sorted, summed and walked through. The forgetful map, `forget`, goes from vectors to lists and drops the vector structure. It is the one place where that happens.
+#:
+#: A notebook reaches it in three ways: by writing `forget v`; by writing `v as a list` (or `as_list v`); or by giving a vector to an operation that is for lists alone, namely `sort`, `first`, `last`, `reverse`, `sum` and the matrix form `⊞`. Such an operation forgets the vector first, by name, and answers with a list. A vector can therefore always be traced to the one line that turned it into a list.
+#:
+#: The way back, `as a vector`, is not an inverse in general: it exists only for lists of numbers.
+#: ### Notes
+#: The owner's rule of 11 December 2026. The notebook `forms/forget.ff` defines the same map in Free Form, `forgetful(w) = table w[i] for i in range (length w);`, and the two must agree.
+#: ### Example
+#:     explain = true
+#:     v = (1, 3, 0.5)
+#:     sort v           # {0.5, 1, 3}, with "forget (sort): the vector (1, 3, 0.5) became the list {1, 3, 0.5}"
+#: ### See also
+#: forget(3FFCORE), as_list(3FFCORE), as_vector(3FFCORE), (x,)(3FFCORE), { }(3FFCORE), forget(3FFVEC), entries(3FFVEC)
+
+#: ## { }
+#: ### Summary
+#: a list: curly brackets hold a sequence of values, counted from 1
+#: ### Synopsis
+#:     {a, b, c}
+#:     {}
+#:     xs[i]
+#: ### Description
+#: `{3, 1, 4}` is a list of three values; the entries may be anything, other lists included (`{1, {2, 3}}`). A list is a Python list. It is what `sort`, `sum`, `length`, `max`, `min`, `first`, `last`, `reverse`, `map` and `table` work on and give. Entries are counted from 1.
+#:
+#: A list is not a vector: it becomes one only when asked for, with `as a vector`. A list of 3D values is shown as one picture (a table of cubes is one row of cubes), and is joined into one object when named.
+#: ### Notes
+#: Spec 4.10. `+` between two lists joins them end to end, as in Python: `{1, 2} + {3, 4}` is `{1, 2, 3, 4}`.
+#: ### Example
+#:     xs = {3, 1, 4, 1, 5}     # [3, 1, 4, 1, 5]
+#:     xs[1]                    # 3
+#:     sort xs                  # {1, 1, 3, 4, 5}
+#: ### See also
+#: xs[i](3FFCORE), ..(3FFCORE), table … for … in(3FFCORE), (x,)(3FFCORE), as_vector(3FFCORE), sort(3FFCORE), length(3FFCORE)
+
+#: ## xs[i]
+#: ### Summary
+#: an entry of a list or vector, counted from 1
+#: ### Synopsis
+#:     xs[i]
+#:     xs[i][j]
+#:     c/vertices[i]
+#: ### Description
+#: `xs[1]` is the first entry of xs, `xs[2]` the second. The index may be any expression. Several indices in a row go deeper into nested lists: `xs[2][1]` is the first entry of the second. The reader subtracts 1 from each index, as Python counts from 0.
+#: ### Notes
+#: Because 1 is subtracted, `xs[0]` gives the last entry, and `xs[-1]` the last but one, without an error. Lists in Free Form count from 1; use indices from 1 to the length.
+#:
+#: After a word of the language, square brackets are the Module Form, not an index: `torus[1, 0.25]` is a torus.
+#: ### Example
+#:     xs[1]                    # xs[(1)-1]
+#:     c/vertices[3]            # part(c, 'vertices')[(3)-1]: the third corner, a point
+#: ### See also
+#: { }(3FFCORE), (x,)(3FFCORE), name[a, b](3FFCORE), _index(3FFREADER)
+
+#: ## ..
+#: ### Summary
+#: a range of numbers: `1..5` is the list {1, 2, 3, 4, 5}, both ends included
+#: ### Synopsis
+#:     a..b
+#:     a to b
+#: ### Description
+#: `a..b` is the list of numbers from a to b, a step of 1 apart, both ends included. Either end may be a number or a name (`1..n`). In a `table`, `from a to b` and `in a to b` say the same. It is the language's `range` with two arguments, which counts from its first argument to its last; `range 5` is `1..5`, and `range (0, 1, 0.25)` gives a step.
+#: ### Notes
+#: The Python shown is `range(1, 5)`, but the name `range` there is the language's own inclusive range, not Python's.
+#: ### Example
+#:     1..10                    # range(1, 10): {1, 2, …, 10}
+#:     table i^2 for i in 1..5  # {1, 4, 9, 16, 25}
+#: ### See also
+#: range(3FFCORE), table … for … in(3FFCORE), { }(3FFCORE), rng(3FFENGINE)
+
+#: ## table … for … in
+#: ### Summary
+#: a list made by a rule: the value of an expression for each value of a variable
+#: ### Synopsis
+#:     table expression for v in list
+#:     table expression for v in a..b
+#:     table expression for v from a to b
+#:     table expression for v in list if condition
+#: ### Description
+#: `table f(i) for i in 1..6` is the list of f(i) for i = 1, 2, …, 6. The variable may run over a range (`1..6`, `a to b`, `from a to b`) or over any list or vector (`for q in c/vertices`). A condition after `if`, `where` or `when` keeps only the values for which it holds. Tables nest; put the inner one in brackets. The reader turns it into a Python list comprehension.
+#:
+#: A table of 3D values is shown as one picture and named as one object.
+#: ### Example
+#:     table f(i) for i in 1..6
+#:     table ball 0.15 at q for q in c/vertices
+#:     table (table C(n, k) for k in 0..n) for n in 0..6
+#:     table i for i in {1, 2, 3} if i > 1
+#: ### See also
+#: ..(3FFCORE), { }(3FFCORE), if … then … else(3FFCORE), map(3FFCORE), sum(3FFCORE)
+
+#: ## //, ⊞
+#: ### Summary
+#: show a list as rows and columns: `x // matrix form`, or `x // ⊞`
+#: ### Synopsis
+#:     x // matrix form
+#:     x // ⊞
+#:     x as a matrix
+#: ### Description
+#: `x // matrix form` gives x shown as a matrix: a list of lists as its rows, a flat list or a vector as a column. `// matrix`, `// table form`, `// table`, `// ▦`, `// ⊞`, `as a matrix` and `in matrix form` say the same. A vector is first sent through the forgetful map (reason `⊞`). The value is the same data; only the way it is shown changes.
+#: ### Example
+#:     v // ⊞                   # matrix_form(v): the vector as a column
+#: ### See also
+#: matrix_form(3FFCORE), matrix_form(3FFENGINE), forgetful map(3FFCORE)
+
+#: ## +
+#: ### Summary
+#: plus: numbers add, 3D values join, a 3D value plus a vector moves, lists and vectors run on
+#: ### Synopsis
+#:     a + b
+#: ### Description
+#: `+` adds numbers, and adds points coordinate by coordinate. Between two 3D values it joins them into one (a union): `a + b`, the same as `join (a, b)`. A 3D value plus a vector or point is the value moved by it. Between two lists, or two vectors, it joins their entries end to end.
+#:
+#: `+` binds as on paper: `2 x + 1` is (2 x) + 1. Inside the value of a keyword (`move c by x + 1`) the sum belongs to that value.
+#: ### Notes
+#: `(1, 2) + (3, 4)` is `(1, 2, 3, 4)`, not `(4, 6)`: vectors are joined, not added. Write points for coordinate sums. `+` also has two special uses: in `(a + b)★ ❒` it lists the names that take a picture, and `+( … )` adds several names at once.
+#: ### Example
+#:     2 + 3                    # 5
+#:     s + r                    # the two shapes joined into one
+#:     point (1, 2) + point (3, 4)   # (4, 6, 0)
+#: ### See also
+#: -(3FFCORE), ∩, ∪(3FFCORE), join(3FFCORE), move(3FFCORE), +( )(3FFCORE), Geo(3FFENGINE), Point(3FFENGINE)
+
+#: ## -, −
+#: ### Summary
+#: minus: numbers subtract, one 3D value is cut out of another, a leading minus negates
+#: ### Synopsis
+#:     a - b
+#:     a − b
+#:     -x
+#: ### Description
+#: `-` (or the minus sign `−`, or a dash `–`) subtracts numbers and points. Between two 3D values it cuts the second out of the first, as `cut (a, b)` does. A 3D value minus a vector is the value moved back by it. A minus at the start of a term negates it: `-r sin(t)`.
+#:
+#: A minus right after a keyword or a function word belongs to the number that follows (`at (0, -1.5, 0)`, `move c by -1`), and so does the minus of an exponent (`1e-3`).
+#: ### Example
+#:     7 - 2                                                # 5
+#:     (torus 1 thickness 0.3) - (cube 3 at (0, -1.5, 0))   # the cube cut away from the torus
+#: ### See also
+#: +(3FFCORE), cut(3FFCORE), ∩, ∪(3FFCORE), Geo(3FFENGINE)
+
+#: ## *
+#: ### Summary
+#: times: numbers multiply, a 3D value is scaled; a number written before a term multiplies it
+#: ### Synopsis
+#:     a * b
+#:     2 x
+#:     3(a + b)
+#: ### Description
+#: `*` multiplies numbers, and multiplies a point by a number. A 3D value times a number is the value scaled about its own centre. Multiplication may also be written as on paper, by putting the terms side by side: `2 x` is `2*x`, `3(a + b)` is `3*(a + b)`, `2 sin x` is `2*sin(x)`.
+#: ### Notes
+#: After a function word, `*` belongs to that word's own value: `cube 2 * 3` is read as `cube(2, *, 3)`, which fails. Write `(cube 2) * 3` or `cube 6`. The times sign `×` multiplies, as `*` does.
+#: ### Example
+#:     2 * pi                   # 6.283185307179586
+#:     c = (cube 1) * 2         # the cube scaled by 2
+#: ### See also
+#: /(3FFCORE), ^(3FFCORE), scale(3FFCORE), Geo(3FFENGINE)
+
+#: ## /
+#: ### Summary
+#: divided by; between a name and a facet word, `/` reads a part of a value instead
+#: ### Synopsis
+#:     a / b
+#:     name/vertices
+#: ### Description
+#: `a / b` divides numbers, and divides a point by a number. A `/` written straight after a name and before one of the facet words `mesh`, `vertices`, `edges` or `polygons` is not a division: `c/vertices` is the list of the corners of c, as points, and may be indexed and computed with. In a sentence of its own, `name/` followed by another facet word (`photo/size`, `cyl/shader`) asks for one of the name's facets; see `/size`.
+#: ### Example
+#:     n * (n + 1) / 2
+#:     length (c/polygons)          # part(c, 'polygons')
+#: ### See also
+#: *(3FFCORE), /size(3FFCORE), vertices(3FFCORE), part(3FFENGINE)
+
+#: ## ^
+#: ### Summary
+#: to the power of: `x^2` is x squared
+#: ### Synopsis
+#:     a^b
+#:     a ** b
+#: ### Description
+#: `^` raises to a power, and is turned into Python's `**`, which may also be typed. It binds tighter than the other signs and groups from the right: `2^3^2` is 2 to the 9th, and `-2^2` is -4. A true superscript is a power too (14 December 2026): `c²` is `c^2`, `2⁻¹` is `2^(-1)`.
+#: ### Example
+#:     x^2                      # x ** 2
+#:     c² lap                   # c ** (2) * lap
+#:     table 2^n - 1 for n in 0..10
+#: ### See also
+#: *(3FFCORE), °, π(3FFCORE)
+
+#: ## solve
+#: ### Summary
+#: an equation, named once with `is`, and solved for each film by `solve`
+#: ### Synopsis
+#:     name is ∂ₜu = right side;
+#:     name is ∂ₜ²u = right side;
+#:     value = solve name with u on shape[, start][, for T seconds][, with options]
+#: ### Description
+#: An equation is named with `is`, and the `=` inside it is the equation itself: `heat is ∂ₜu = k Δu;` (flow: the rate of u) or `wave is ∂ₜ²u = c² Δu − d ∂ₜu;` (waves: the rate of the speed ∂ₜu). With `;` the line shows nothing; without it, the line shows the equation. The older `solve wave = …` is refused, since `solve` is kept for the sentence that solves (specification 4.34). `Δu` is the Laplacian on the surface; true superscripts are powers. A later `hum = solve wave with u on skin, struck at (0.5, 0, 0), spot size 0.12, for s seconds, with colours blue-orange, contrast 1` solves it numerically on the shape's triangles, from the start given (`struck at`, `hot spot at`, `starting with f`, `spot size`), and plays the result. The options are `colours blue-orange|iron`, `contrast`, `detail`, `height`, `rim held|free`; Out says «(not said)» beside any left out.
+#: ### Errors and messages
+#: - `solve wave: name its equation first, as wave is ∂ₜ²u = c² Δu (waves) or wave is ∂ₜu = k Δu (flow)`
+#: ### Example
+#:     wave is ∂ₜ²u = c² Δu − d ∂ₜu;
+#:     hum = solve wave with u on skin, struck at (0.5, 0, 0), spot size 0.12, for s seconds, with colours blue-orange, contrast 1
+#: ### See also
+#: name/part(3FFCORE), ^(3FFCORE), register(3FFENGINE), part(3FFENGINE)
+
+#: ## name/part
+#: ### Summary
+#: a part of a solution, as a value: `hum/peak`, `hum/u at 2`, `hum/still at 1.5`; and its branches, `hum/count`, `hum/1`, `hum/all`
+#: ### Synopsis
+#:     solution/law   solution/kind   solution/on   solution/start
+#:     solution/times   solution/u at t   solution/still at t   solution/peak   solution/energy   solution/total
+#:     solution/method   solution/step   solution/limit   solution/steps   solution/points   solution/triangles   solution/note
+#:     solution/count   solution/all   solution/1   solution/2/peak
+#: ### Description
+#: A solution is an expression like any other, and its parts are asked for with a slash, alone or inside a longer expression. `law`, `kind`, `on` and `start` are as the notebook wrote them; `times` the moments of the film (twelve a second); `u at t` the value at every point at t seconds (also `u[t]`); `still at t` the surface at that moment, a value that can be shown or used in a scene; `peak` the largest |u| at each moment; `energy` (waves) the energy at each moment, `total` (heat) the heat over the whole surface, which should not change; `method`, `step`, `limit` and `steps` how it was computed; `points` and `triangles` the size of the mesh; `note` the Out note.
+#: A solution is multi-valued: a solve may give several branches. `count` says how many, `1`, `2`, … give one, `all` the list; a part asked of the whole is given branch by branch, and `sol/2/peak` asks it of the second alone. A solution with one branch behaves as that branch.
+#: ### Example
+#:     hum/peak
+#:     hum/still at 1.5
+#:     hum/1/energy
+#: ### See also
+#: solve(3FFCORE), /size(3FFCORE), part(3FFENGINE)
+
+#: ## run @, link @, @id/name
+#: ### Summary
+#: inter-notebook cellular communications: one notebook speaks to a cell of another by the cell's permanent address
+#: ### Synopsis
+#:     link @k7q2xm
+#:     run @k7q2xm
+#:     x = @k7q2xm/name
+#:     run http://freeform.localhost/@k7q2xm
+#: ### Description
+#: The whole address, as the # beside a cell copies it (http://freeform.localhost/@k7q2xm or https://freeform.compdatanotes.com/@k7q2xm), may be pasted in place of `@k7q2xm`.
+#: Every cell has a permanent address, written as an invisible line `#@ k7q2xm` above it; it never changes when cells are added, moved or renumbered, and https://freeform.compdatanotes.com/@k7q2xm (or http://freeform.localhost/@k7q2xm on the Mac) opens the notebook at that cell. The small # beside a cell copies it. `link @id` gives the address in Out; `run @id` runs the cell in its own notebook, with the steps before it, and shows what it made; `@id/name` is a value the cell makes, usable in any expression. An address alone never runs anything; code cells are never run through an address; a cell that through others calls itself is refused. For now these run in the editor's own engine, not in the 3D runtime.
+#: ### Example
+#:     ring = @awwa5d/ring
+#:     run @6873zs                  # k = 0.05; s = 4
+#: ### See also
+#: engine(3FFENGINE), find_cell(3FFENGINE), cell_home(3FFIDE)
+
+#: ## ∩, ∪
+#: ### Summary
+#: what two 3D values share (∩), and the two joined (∪)
+#: ### Synopsis
+#:     a ∩ b
+#:     a ∪ b
+#: ### Description
+#: `a ∩ b` keeps the part of space that both 3D values fill, as `common (a, b)` does. `a ∪ b` joins them, as `a + b` and `join (a, b)` do. The reader turns them into Python's `&` and `|`.
+#:
+#: In a line of solids, ∩ binds first, as × before + in arithmetic; ∪, +, - and △ then go from left to right: `c - b ∩ s` is `c - (b ∩ s)`. Laws are applied before any mesh is made: a ∪ a = a, a - a = ∅, solids whose boxes do not meet are not computed.
+#: ### Example
+#:     a ∩ b                    # a & b
+#: ### See also
+#: +(3FFCORE), -(3FFCORE), common(3FFCORE), join(3FFCORE), Geo(3FFENGINE)
+
+#: ## mod
+#: ### Summary
+#: the remainder of a whole division: `7 mod 3` is 1
+#: ### Synopsis
+#:     a mod b
+#: ### Description
+#: `a mod b` is the remainder when a is divided by b, Python's `%`. It is used mostly in conditions: `if k mod 3 = 0`.
+#: ### Example
+#:     the sum of k for k from 1 to 20 if k mod 3 = 0
+#: ### See also
+#: /(3FFCORE), if … then … else(3FFCORE)
+
+#: ## ⊕
+#: ### Summary
+#: add a property to a torus: `torus ⊕ diameter of 2.5 ⊕ an inner diameter of 1.5`
+#: ### Synopsis
+#:     torus ⊕ measure ⊕ measure
+#:     torus ⊕ a ⊕ b
+#: ### Description
+#: `⊕` adds a property, in any order: each part beside the one that names the shape (`torus`, `donut`, `doughnut`, with or without `a`, `an`, `the`) is a measure of the torus in English, as in `major radius 1` or `a 1.5 hole`, and the parts are read together as one torus sentence. With two bare numbers (the Symbolic Form) the larger is the major radius and the smaller the minor, whatever their order: `torus ⊕ 0.25 ⊕ 1` is `torus 1 0.25`. A single measure gives the other by the torus's default rule (the minor radius a quarter of the major).
+#:
+#: `⊕` is implemented for the torus only; it binds tightest of the symbolic operators, so it builds the torus before `↦`, `⊖`, `⊗` and `⊙` act on it.
+#: ### Notes
+#: Spec 4.12. Beside any other value, `⊕` is not read as an operator: `ball 1 ⊕ 2` gives broken Python and fails when it runs.
+#: ### Example
+#:     torus ⊕ diameter of 2.5 ⊕ an inner diameter of 1.5    # torus(radius=…, tube=…)
+#:     torus ⊕ 0.25 ⊕ 1                                      # torus(radius=max(0.25, 1), tube=min(0.25, 1))
+#: ### See also
+#: ⊖(3FFCORE), ↦(3FFCORE), ⊗(3FFCORE), ⊙(3FFCORE), torus(3FFCORE), torus_english(3FFREADER)
+
+#: ## ⊖
+#: ### Summary
+#: take a measure of a torus away, back to its default, keeping the other: `t ⊖ hole`
+#: ### Synopsis
+#:     t ⊖ measure
+#: ### Description
+#: `t ⊖ hole` is a new torus with that measure returned to its default and the other measure kept: `⊖ major radius` keeps the minor radius (the major becomes four times it); `⊖ minor radius` or `⊖ thickness` keeps the major (the minor becomes a quarter of it); `⊖ hole` (the inner size) keeps the outer size; `⊖` the outer size keeps the hole. Each measure may be named in any of its English names (`hole`, `inner radius`, `thickness`, `width` …). t itself is not changed. Several `⊖` in a row act from left to right.
+#: ### Errors and messages
+#: - `⊖ takes away a measure of a torus: … is not one`: the words after `⊖` name no measure.
+#: - The value on the left must be a torus; any other value fails when it runs.
+#: ### Notes
+#: Spec 4.12. The symbolic operators are split loosest first: `⊙`, then `⊗`, then `⊖`, then `↦`.
+#: ### Example
+#:     (torus 1 0.25) ⊖ hole        # without((torus(…)), 'R-r')
+#:     t ⊖ thickness                # without(t, 'r')
+#: ### See also
+#: ⊕(3FFCORE), ↦(3FFCORE), without(3FFENGINE), symbolic(3FFREADER)
+
+#: ## ↦
+#: ### Summary
+#: replace one measure of a torus, keeping the others: `(torus 1 0.25) ↦ minor radius 0.1`
+#: ### Synopsis
+#:     (t) ↦ measure value
+#:     (torus …) ↦ measure value ↦ measure value
+#: ### Description
+#: `(t) ↦ inner diameter 1` is a new torus, t with the measure given and the others kept: the major radius is kept unless it is the one replaced; then the minor. Each part after `↦` is a measure with its value, in the English of the torus (`major radius 2`, `minor radius 0.1`, `a 1 hole`). Several `↦` in a row act from left to right. The torus on the left is not changed.
+#: ### Errors and messages
+#: - `↦ replaces a measure of a torus: … is not one`: the words after `↦` are not a measure with a value.
+#: ### Notes
+#: Spec 4.12. When the right side is a measure of a torus, `↦` replaces it, also after a bare name: `t ↦ inner diameter 1` is `retorus(t, inner=(1)/2)` (mended 11 December 2026; before, it became a function without a name). When the right side is not a measure, `↦` is the arrow of a function without a name: `x ↦ x^2` is `(lambda x: x ** 2)`.
+#: ### Example
+#:     (torus 1 0.25) ↦ minor radius 0.1     # retorus((torus(…)), minor=(0.1))
+#:     (t) ↦ inner diameter 1                # retorus((t), inner=(1)/2)
+#: ### See also
+#: ⊕(3FFCORE), ⊖(3FFCORE), ->(3FFCORE), retorus(3FFENGINE), symbolic(3FFREADER)
+
+#: ## ⊗
+#: ### Summary
+#: repeat a value: a count, and optionally a path or a step, in any order
+#: ### Synopsis
+#:     value ⊗ n
+#:     value ⊗ n ⊗ along path
+#:     value ⊗ n ⊗ by (dx, dy, dz)
+#: ### Description
+#: `v ⊗ 5` is five copies of v side by side along x, each its own width (and a little) from the last. With `⊗ along s` the copies are spaced equally along the line or curve s; with `⊗ by (0, 0, 0.6)` each is that step from the last. The three parts may come in any order: `5 ⊗ t ⊗ by (0, 0, 0.6)` is the same as `t ⊗ 5 ⊗ by (0, 0, 0.6)`. The count must be written as digits. Any value may be repeated, not only a torus; for a 3D value the result is one joined 3D value.
+#: ### Errors and messages
+#: - `⊗ repeats one value: value ⊗ count ⊗ along a path (or by a step)`: there is not exactly one count and one value, or more than one path or step.
+#: ### Notes
+#: Spec 4.12. The same as `copy v n along s` and `array v n by step`.
+#: ### Example
+#:     ball 0.2 ⊗ 5 ⊗ along s       # copy(ball(0.2), 5, along=s)
+#:     5 ⊗ t ⊗ by (0, 0, 0.6)       # copy(t, 5, by=Vec(0, 0, 0.6))
+#: ### See also
+#: copy(3FFCORE), array(3FFCORE), ⊙(3FFCORE), copy(3FFENGINE)
+
+#: ## ⊙
+#: ### Summary
+#: put a value in a place: `torus ⊙ (0, 0, 1)`; the place may come first or last
+#: ### Synopsis
+#:     value ⊙ (x, y, z)
+#:     (x, y, z) ⊙ value
+#: ### Description
+#: `v ⊙ (0, 0, 1)` is v moved so that its centre stands at the place. The place is a vector in brackets or a `point (…)`, and may be written on either side. `⊙` binds loosest of the symbolic operators, so `(0, 0, 1) ⊙ torus ⊕ major radius 1` builds the torus first and then places it.
+#: ### Errors and messages
+#: - `⊙ puts one value in one place: value ⊙ (x, y, z)`: there is no place in brackets, more than one, or more than two parts.
+#: ### Notes
+#: Spec 4.12. The same as `move v at (x, y, z)`.
+#: ### Example
+#:     torus ⊙ (0, 0, 1)            # move(torus(radius=1, tube=0.25), at=Vec(0, 0, 1))
+#:     ball 1 ⊙ (1, 2, 3)
+#: ### See also
+#: move(3FFCORE), ⊗(3FFCORE), ⊕(3FFCORE), move(3FFENGINE)
+
+#: ## name[a, b]
+#: ### Summary
+#: the Module Form: a word of the language with its parameters in square brackets, `torus[1, 0.25]`
+#: ### Synopsis
+#:     torus[R, r]
+#:     sum[term, k, from, to]
+#:     product[term, k, from, to]
+#: ### Description
+#: A word of the language followed by square brackets is a module: a symbol with its parameters, read by position. `torus[1, 0.25]` is `torus(1, 0.25)`, the major radius then the minor. It is the form a production of a parametric L-system matches, by its letter and its number of parameters (Prusinkiewicz and Lindenmayer). `sum[k^2, k, 1, 10]` and `product[…]` give the term, the variable and the two ends.
+#:
+#: After a name that is not a word of the language, square brackets index a list instead: `xs[2]`.
+#: ### Notes
+#: Spec 4.12.2. Rewriting modules by rules is part of the symbolic core and is designed only.
+#: ### Example
+#:     torus[1, 0.25]               # torus(radius=1, tube=0.25)
+#:     sum[k^2, k, 1, 10]           # sum([k ** 2 for k in range(1, 10)])
+#: ### See also
+#: torus(3FFCORE), sum(3FFCORE), xs[i](3FFCORE), pattern(3FFCORE)
+
+#: ## +( )
+#: ### Summary
+#: the prefix list operator: `+( … )` adds several names, each with its own value, in one sentence
+#: ### Synopsis
+#:     mark on photo (px): +(name (x, y), name (x, y))
+#:     +(name) := image path
+#: ### Description
+#: `+(a, b, c)` adds the names a, b and c, each with the value written beside it, at once. The reader drops the `+( )` and reads the rest as the plain sentence: `mark on photo (px): +(pupil-r (501.5, 464), pupil-l (707.5, 444))` is the same as the sentence without it, and `+(photo) := image …` is `photo := image …`.
+#: ### Example
+#:     +(photo) := image photo.png
+#: ### See also
+#: :=(3FFCORE), 📍(3FFCORE), plus_list(3FFREADER)
+
+#: ## symbol
+#: ### Summary
+#: designed, not yet implemented: a name with no value stays a symbol, and expressions in it are kept, not refused
+#: ### Synopsis
+#:     y = x + 1
+#:     torus(R, r)
+#: ### Description
+#: This is designed, not yet implemented. Today a name with no value is an error when a sentence that uses it runs (`NameError`), and every value is computed at once.
+#:
+#: In the symbolic core, everything is an expression (a term): a number, a string, a symbol, or a head with arguments. A name with no value is a symbol, never an error: `y = x + 1` keeps `x + 1`. Evaluation applies rules until nothing changes; what no rule matches stays as written and is shown so. Built-in arithmetic works on numbers and leaves symbols in place (`x + x` becomes `2 x`). A shape such as `torus(R, r)` stays a term until R and r are known, and only then is drawn.
+#: ### Notes
+#: The design of 10 December 2026, sections 3, 6 and 7 of CCN's design of the symbolic core, with the owner's answers (section 13): `y = x + 1` with x unset is allowed in symbolic mode, and stops with a plain message in native mode.
+#: ### See also
+#: mode(3FFCORE), :=(3FFCORE), pattern(3FFCORE), /.(3FFCORE), =.(3FFCORE)
+#:
+
+#: ## pattern
+#: ### Summary
+#: designed, not yet implemented: rules whose parameters match by kind, by count or by condition, said in English
+#: ### Synopsis
+#:     f(n a whole number) := …
+#:     f(xs one or more) := …
+#:     f(xs any number of) := …
+#:     f(n a number) when n > 0 := …
+#:     f(a, b 1 if missing) := …
+#:     f(0) := 1
+#: ### Description
+#: This is designed, not yet implemented. Today a function parameter matches any value, and a call with the wrong number of arguments is an error; only literal starting values, `F(0) = 0`, exist.
+#:
+#: In the symbolic core a definition becomes a rule, and its parameters become patterns, said in words (the owner's choice, 10 December 2026): a plain parameter matches any one expression; `n a whole number` (or `a number`, `a point`, `a list`, `a shape`, `a symbol`, `a word`) matches one expression of that kind; `one or more` and `any number of` match several arguments; `when` adds a condition; `if missing` gives a default; a literal matches that value. Several rules may be kept for one name, the most specific tried first (values before kinds before plain parameters, then the order written). A call no rule matches stays as written.
+#: ### Notes
+#: CCN's design of the symbolic core, section 5. The usual compact pattern signs of other symbolic languages may be accepted as synonyms. Present notebooks keep their meaning: `f(x) = expr` is read as a rule with a plain parameter.
+#: ### See also
+#: symbol(3FFCORE), :=(3FFCORE), f(x) =(3FFCORE), /.(3FFCORE)
+#:
+
+#: ## /., //.
+#: ### Summary
+#: designed, not yet implemented: apply rules to an expression, once (`/.`) or until it no longer changes (`//.`)
+#: ### Synopsis
+#:     expr /. rule
+#:     expr //. rules
+#: ### Description
+#: This is designed, not yet implemented. Today `e /. a -> b` is not read as a replacement: it becomes broken Python and fails when it runs.
+#:
+#: In the symbolic core, `expr /. rule` applies a rule once to each part of expr, and `expr //. rules` applies the rules again and again until nothing changes (with a step limit that stops runaway rewriting and says so). A rule is `a -> b` (the right side evaluated when the rule is made) or `a :> b` (the right side evaluated at each use). These are the means of string rewriting over modules for L-systems.
+#: ### Notes
+#: CCN's design of the symbolic core, section 6.4.
+#: ### See also
+#: :>(3FFCORE), pattern(3FFCORE), symbol(3FFCORE), name[a, b](3FFCORE)
+#:
+
+#: ## :>
+#: ### Summary
+#: designed, not yet implemented: a delayed rule, whose right side is evaluated afresh at each use
+#: ### Synopsis
+#:     a :> b
+#:     a -> b
+#: ### Description
+#: This is designed, not yet implemented. In the symbolic core, `a :> b` is a rule whose right side b is evaluated each time the rule is applied, and `a -> b` one whose right side is evaluated once, when the rule is made. Rules are applied with `/.` and `//.`.
+#:
+#: Today `:>` is not read, and `->` is the arrow of a function without a name (`x -> x^2`).
+#: ### Notes
+#: CCN's design of the symbolic core, section 6.4.
+#: ### See also
+#: /.(3FFCORE), ->(3FFCORE), :=(3FFCORE)
+#:
+
+#: ## =., clear
+#: ### Summary
+#: designed, not yet implemented: unset a name, so that it is a bare symbol again
+#: ### Synopsis
+#:     x =.
+#:     clear x
+#: ### Description
+#: This is designed, not yet implemented. In the symbolic core, `x =.` or `clear x` would take x's value away, leaving x a bare symbol. Today `clear x` cannot be read, and `x =.` is read as a naming whose Python is `.`, which fails when it runs. A name may be given a new value at any time with `=`.
+#: ### Notes
+#: CCN's design of the symbolic core, section 4.
+#: ### See also
+#: =(3FFCORE), symbol(3FFCORE)
+#:
+
+#: ## mode
+#: ### Summary
+#: designed, not yet implemented: switch a notebook, a step or an expression between native and symbolic evaluation
+#: ### Synopsis
+#:     mode native
+#:     mode symbolic
+#:     step N (title) symbolic:
+#:     native(expr)
+#:     symbolic(expr)
+#:     hold(expr)
+#: ### Description
+#: This is designed, not yet implemented. Every notebook today runs in what the design calls native mode: each sentence becomes Python and is evaluated at once. `mode symbolic` cannot be read.
+#:
+#: The design keeps one language and one reader, with two evaluators. Native mode evaluates with Python, at once and fast, for geometry, motion and heavy computation; an unknown name is an error. Symbolic mode evaluates by rewriting, for algebra, rules, L-systems and shapes before they are measured; an unknown name is a symbol and a call with no matching rule is left as written. `mode native` or `mode symbolic` as the first line sets the whole notebook (native when absent); as a later sentence it changes the mode from there on; in a step's title it holds for that step only; `native(expr)` and `symbolic(expr)` (or `hold(expr)`) choose for one expression. A value crossing from symbolic to native must be concrete, or the run stops with a plain message such as `native mode needs a value for R`. The editor would show the mode in a small chip beside each step.
+#: ### Notes
+#: CCN's design of the symbolic core, section 11 (the owner's request, 10 December 2026).
+#: ### See also
+#: symbol(3FFCORE), step(3FFCORE)
+#:
+
+#: ## ★
+#: ### Summary
+#: tag names with their pictures: from this sentence on, each name is shown with its picture above it
+#: ### Synopsis
+#:     name★ 🏞️
+#:     name★ ❒
+#:     (a, b)★ 🏞️
+#:     (a + b)★ ❒
+#:     name ★ gets its picture
+#:     (a + b) ★ gets their pictures
+#:     name★ = path
+#: ### Description
+#: In a notebook written from line one, a name shows its picture only once the notebook says so with `★`. The sentence `photo★ 🏞️` tags photo: from here on, wherever photo is written in the editor's picture view, its picture stands above the word. It is a view: nothing in the model changes. The sign after `★` says how the value is seen: `🏞️` for a picture, `❒` for a 3D object shown live. The words `gets its picture` or `gets their pictures` may stand instead of the sign.
+#:
+#: `★` distributes over `+` and over a list: `(a + b)★ ❒` and `(a, b)★ ❒` tag each name. It commutes: `★ photo …` and `🏞️★photo` are read as `photo★ 🏞️`. `photo★ = photo.png` names a picture and is read as `photo := image …`. A notebook with no `★` (and no `📍`) at all shows every picture it can.
+#:
+#: Without `;` the sentence's output is the list of the tagged names, each with its picture (for a made 3D object, its live view); with `;` nothing is shown.
+#: ### Notes
+#: Spec 4.8.4: nothing is shown unasked. The editor's language table: `photo★ 🏞️`, `(a, b)★ 🏞️`, `cyl★ ❒`. `pin photo ★ (a (x, y), b (x, y))` is a pinning, see `📍`.
+#: ### Example
+#:     photo = photo.png
+#:     photo★ 🏞️
+#:     cyl = cylinder;
+#:     cyl★ ❒                       # cyl, live in 3D: drag to turn
+#:     (pupil-r + pupil-l + nose-tip + mouth) ★ gets their pictures
+#: ### See also
+#: 🏞️(3FFCORE), ❒(3FFCORE), 📍(3FFCORE), show(3FFCORE), with_views(3FFIDE), plus_list(3FFREADER)
+
+#: ## 🏞️
+#: ### Summary
+#: the picture view: written after `★`, the name is shown as its still picture
+#: ### Synopsis
+#:     name★ 🏞️
+#:     🏞️★name
+#: ### Description
+#: `🏞️` closes a tag sentence (see `★`) for a value whose picture is a still image: a photo, a picture made from it, or a flip-book. The reader reads `🏞️` and `❒` the same way; they differ in what they promise the reader of the notebook. `🏞️★photo` is the same sentence written the other way round.
+#: ### Example
+#:     photo★ 🏞️
+#:     shaky★ 🏞️
+#: ### See also
+#: ★(3FFCORE), ❒(3FFCORE)
+
+#: ## ❒
+#: ### Summary
+#: the live 3D view: written after `★`, a 3D object is shown live, to be turned with the mouse
+#: ### Synopsis
+#:     name★ ❒
+#:     (a, b)★ ❒
+#:     ❒★name
+#: ### Description
+#: `❒` closes a tag sentence (see `★`) for a 3D value: the output is the object itself in a live view, which may be turned by dragging, brought closer by scrolling, and opened large with the ⤢ button. It is not a box shape and not a matrix; a matrix is shown with `// ⊞`. `❒★cyl` is the same sentence written the other way round.
+#: ### Example
+#:     cyl = cylinder;
+#:     cyl★ ❒
+#:     (r2, t2)★ ❒
+#: ### See also
+#: ★(3FFCORE), 🏞️(3FFCORE), //, ⊞(3FFCORE), show(3FFCORE)
+
+#: ## 📍
+#: ### Summary
+#: pin: new names for places clicked on a picture or on a 3D object, with no numbers in the notebook
+#: ### Synopsis
+#:     (x, y) = photo 📍 (pupil-r, pupil-l)
+#:     photo 📍 (pupil-r, pupil-l) -> (x, y)
+#:     photo 📍 (a (px, py), b)
+#:     (p, q) = cyl 📍 (top, side)
+#: ### Description
+#: `📍` is a product, written after the thing it acts on and distributed over the list after it. `photo 📍 (pupil-r, pupil-l)` pins the photo at the places named pupil-r and pupil-l. The places are not written in the notebook: the editor shows a button "📍 pin on photo" on the line, and the places clicked are kept beside the notebook in `forms/<name>.pins.json`. A place may also be given in pixels, `pupil-r (501.5, 464)`.
+#:
+#: `(x, y) = photo 📍 (pupil-r, pupil-l)`, or the same with an arrow, `photo 📍 (…) -> (x, y)`, makes new names: x is the photo pinned at pupil-r, y at pupil-l, and their pictures are the output. The reserved names pupil-r and pupil-l are never written over. The places are also set as the photo's marks for the face steps that follow.
+#:
+#: On a 3D object, `(p, q) = cyl 📍 (top, side)` names points clicked on the live mesh: each new name is a small marker at the clicked point, carried by the object.
+#: ### Errors and messages
+#: - `not pinned yet: pupil-r · press “📍 pin on photo” on this line, then click on the photo`: a place has no position yet.
+#: - `not pinned yet: top · press “📍 pin on cyl” on this line, then click on the object`: the same on a 3D object.
+#: - `2 names on the left, 1 places on the right` and `2 names on one side, 1 pins on the other`: the lists differ in length.
+#: - `no names to pin in: …`: the list is empty.
+#: ### Notes
+#: Pins on a picture are read for the name `photo` only.
+#: ### Example
+#:     (x, y) = photo 📍 (pupil-r, pupil-l)
+#:     x, y                         # each with its picture
+#:     (p, q) = cyl 📍 (top, side)
+#: ### See also
+#: ★(3FFCORE), +( )(3FFCORE), /size(3FFCORE), load_pins(3FFREADER), pin_info(3FFIDE)
+
+#: ## 👀
+#: ### Summary
+#: bulge the irises of the photo: a warp about each pupil, the eye rims following
+#: ### Synopsis
+#:     photo 👀 irises by P% within R mm, eye rims following out to W x H mm
+#:     photo 👀 (pupil-r) by P% within R mm, eye rims following out to W x H mm
+#:     bulge photo irises by P% within R mm, eye rims following out to W x H mm
+#: ### Description
+#: `👀` is a product written after the photo it acts on (`👀 photo` and the word `bulge` say the same). It distributes over the eyes named: `irises` is both, `(pupil-r)` or `pupil-l` one, `(pupil-r, pupil-l)` both. Everything within R mm of each pupil is made P % bigger; around it the lids and rims are pushed out, the push fading to none at an oval W mm across and H mm up and down. The result is written to a new picture, and the photo is that picture for the steps that follow; the photo file is never changed.
+#: ### Notes
+#: The eyes are found from the photo's marks (pupil-r, pupil-l), so the photo must be marked first. The `x` between the oval's sizes is a times sign, not a name.
+#: ### Example
+#:     photo 👀 irises by 100% within 6.5 mm, eye rims following out to 16 x 11 mm
+#:     photo 👀 (pupil-r) by 200% within 7.5 mm, eye rims following out to 20 x 14 mm
+#: ### See also
+#: 🎨(3FFCORE), 📍(3FFCORE), big_eyes(3FFENGINE)
+
+#: ## 🎨
+#: ### Summary
+#: colour the irises of the photo, keeping their shading; or make the whites black
+#: ### Synopsis
+#:     photo 🎨 irises colour
+#:     photo 🎨 (pupil-r) colour within R mm
+#:     photo 🎨 (pupil-r) black whites
+#:     colourise photo irises colour
+#: ### Description
+#: `🎨` is a product written after the photo it acts on (`🎨 photo`, `colourise photo` and `colorize photo` say the same), distributed over the eyes named as with `👀`. The colour is one of red, blue, green, violet, gold, pink and grey, optionally `bright`, `dark` or `fiery`: the whole iris, found from the pupil out to the white (at most R mm when `within R mm` is given), takes that colour and keeps its shading; the pupil and lashes stay as they are. `black whites` makes the white of the eye black instead and leaves the iris. The result is a new picture, and the photo is that picture for the steps that follow.
+#: ### Example
+#:     photo 🎨 (pupil-r) fiery red
+#:     photo 🎨 (pupil-r) black whites
+#: ### See also
+#: 👀(3FFCORE), 📍(3FFCORE), colorize(3FFENGINE), colour(3FFCORE)
+
+#: ## /size, /file, /colors, /pins, /frames, /fps, /shader
+#: ### Summary
+#: a facet: one of a name's many values, asked for in a sentence of its own, `photo/size`
+#: ### Synopsis
+#:     name/size
+#:     name/file
+#:     name/colors
+#:     name/pins
+#:     name/frames
+#:     name/fps
+#:     name/shader
+#: ### Description
+#: A name holds more than one value: a picture has a size, a file, its main colours and its pins; a flip-book has its frames and its speed; a 3D object has the shaders that drew it. A sentence `name/facet` asks for one of them, and its answer is the Out. These values are not computed when asked: they were made with the picture or object.
+#: - `/size`: the picture's width and height in pixels, `(1280, 960)`.
+#: - `/file`: where the picture (or a flip-book's GIF) lives.
+#: - `/colors`: its five main colours, each with its share of the picture.
+#: - `/pins`: the places set on it, in pixels.
+#: - `/frames`, `/fps`: a flip-book's number of frames, and frames a second.
+#: - `/shader`: the shading of a 3D object, the renderer of its still picture and the shader of its live view.
+#:
+#: With `explain = true` the answer is a whole sentence (`photo/size = 1280 × 960 px (width × height)`); otherwise the bare value. The same sentence form with `mesh`, `vertices`, `edges` or `polygons` gives the lists of a 3D object's mesh; see their own pages.
+#: ### Notes
+#: Spec 4.4.5 and 4.8.5. `/size`, `/file`, `/colors` and `/pins` belong to pictures: asked of a 3D object they fail when the sentence runs. Inside a longer expression, `c/size` is a division by a name `size`; only the four mesh facets, and the parts of a solution (see name/part), are read inside expressions.
+#: ### Example
+#:     photo/size                   # (1280, 960)
+#:     cyl/shader
+#: ### See also
+#: explain=true(3FFCORE), /(3FFCORE), mesh(3FFCORE), vertices(3FFCORE), facets(3FFENGINE), mesh_facet(3FFENGINE)
+
+#: ## step
+#: ### Summary
+#: begin a step: a numbered, titled group of sentences that runs as one
+#: ### Synopsis
+#:     step N (title):
+#: ### Description
+#: `step 1 (the photo):` begins step 1; the sentences below it, at any indent, belong to it until the next step line or rule block. The number is whole and the title, in round brackets, is required; one space stands between the words, and the line ends with a colon. Sentences are numbered within their step (1.1, 1.2, …), and that number heads each Out.
+#:
+#: A run takes the steps in order, and each sentence in order. A sentence that fails stops the run at that sentence; the step's report says where and why. After each step the standing rules are checked, and the step's report and the run's state are written to the notebook's output folder, so that a later step can be run on its own. A step of a face notebook also keeps a copy of the scene.
+#: ### Errors and messages
+#: - `a sentence outside a step or rule block`: a sentence stands above the first step line.
+#: ### Notes
+#: Spec 4.5.1. The word `step` is also a keyword inside a value, with another meaning: `grid 4 step 0.5`, `range` steps; see the keyword's page.
+#: ### Example
+#:     step 1 (a list and its parts):
+#:       xs = {3, 1, 4, 1, 5}
+#:       xs[1]
+#: ### See also
+#: always, never(3FFCORE), sentence(3FFCORE), expect(3FFCORE), run_plan(3FFENGINE), read(3FFREADER)
+
+#: ## always, never
+#: ### Summary
+#: standing rules: a block of rules that hold for the whole notebook, checked before and after every step
+#: ### Synopsis
+#:     always:
+#:       rule
+#:     never:
+#:       rule
+#: ### Description
+#: `always:` and `never:` each begin a block of standing rules. The lines below are rules, not steps' sentences, until the next step line or block. Each rule must be one of a fixed set of sentences; a comment after a rule is its source, cited when the rule stops a step. The rules the reader knows:
+#: - `units mm, degrees` and `frame: faces -y, her left is +x, up is +z`;
+#: - `build face neutral, eyes forward, plain skin; extras only on my word`;
+#: - `keep X fixed` (a region, such as `nose`) and `keep given head shape`;
+#: - `one at a time, wait for my word`;
+#: - `name scripts ff_<name>.py`;
+#: - under `never:`, `use a head that shows a real person`, `export anything in-house for the web` and `write over an input file`.
+#:
+#: Three are acted on by the run. `keep nose fixed` and `keep given head shape` are invariants: after every step the head's vertices are compared with their positions recorded before, up to the scale and move applied to the whole head, and a change of more than 0.05 mm stops the run. `use a head that shows a real person` under `never:` refuses, before anything runs, a step that loads such a head. The others are read and recorded; writing over an input or outside `out/` is refused in any case, and a `save as` outside `out/` is refused before the run.
+#: ### Errors and messages
+#: - `cannot read the rule`: the line is not one of the rules above.
+#: - `step N: save outside out/ is refused: …`.
+#: - `❌ nose fixed: … vertices, largest change … mm (limit 0.05)`: the invariant failed after a step.
+#: ### Notes
+#: Spec 4.4. A lower block may tighten a rule but never loosen it.
+#: ### Example
+#:     always:
+#:       units mm, degrees
+#:       keep nose fixed  # owner, 8 Dec 2026
+#:     never:
+#:       write over an input file
+#: ### See also
+#: include(3FFCORE), step(3FFCORE), #(3FFCORE), check(3FFREADER), Run.check_rules(3FFENGINE)
+
+#: ## include
+#: ### Summary
+#: bring in another notebook's rules (and steps) by its name
+#: ### Synopsis
+#:     include name
+#: ### Description
+#: `include ccn-face-rules` reads `ccn-face-rules.ff` from the same folder and adds its standing rules, and also its steps, to this notebook's, before anything runs. The rules are then checked after every step, as the editor's echo says. A notebook may not be included twice in one run.
+#: ### Errors and messages
+#: - `line N: name is included twice`.
+#: ### Notes
+#: Spec 4.4.1. The editor reads the sentence and echoes it, but only the run opens the included file; a missing file is found when the notebook runs.
+#: ### Example
+#:     include ccn-face-rules     # the rules of ccn-face-rules.ff, checked after every step
+#: ### See also
+#: always, never(3FFCORE), read(3FFREADER)
+
+#: ## expect
+#: ### Summary
+#: state a condition the step must meet; when it does not, the run stops with the measured numbers
+#: ### Synopsis
+#:     expect tilt of line p -> q = A° ± T
+#:     expect |p - q| ≈ D mm ± T
+#:     expect X unchanged
+#:     expect head neck ends in one closed ring, planar, parallel to the ground
+#:     expect one mesh, no open edge on P, weights sum to 1
+#: ### Description
+#: `expect` checks a condition when it is reached in its step. A condition that holds is reported with a tick and its measured value; one that fails is reported with a cross and stops the run there. Five forms are read today:
+#: - `tilt of line p -> q = A° ± T`: the tilt of the line from p to q on the photo;
+#: - `|p - q| ≈ D mm ± T`: the distance between two marks, on the photo or on the head;
+#: - `X unchanged`: the standing rule `keep X fixed` holds;
+#: - `head neck ends in one closed ring, planar, parallel to the ground`: the cut neck is one closed ring, flat within 0.1 mm and level within 0.5°;
+#: - `one mesh, no open edge on P, weights sum to 1`: the head is joined into the body, with no open edge at the join and the bone weights summing to 1.
+#: ### Errors and messages
+#: - `cannot read the condition: …`: the condition is not one of the five.
+#: - `❌ |pupil-l − pupil-r| = … mm (want 62 ± 0.01)` and the like: the condition failed; the step stops.
+#: ### Notes
+#: Spec 4.6, which lists further conditions not yet read.
+#: ### Example
+#:     expect |pupil-l - pupil-r| ≈ 62 mm ± 0.01
+#:     expect nose unchanged
+#: ### See also
+#: always, never(3FFCORE), step(3FFCORE), read_expect(3FFREADER), expect(3FFENGINE)
+
+#: ## then, while
+#: ### Summary
+#: designed, not yet implemented: `then` begins the next statement in the same step; `while` joins statements that act together
+#: ### Synopsis
+#:     sentence then sentence
+#:     sentence while sentence
+#: ### Description
+#: This is designed, not yet implemented. In the design, `then` begins the next statement of the same step, and `while` joins statements that act together as one transform. Today neither is read: a step's sentences follow one another line by line, and a bare `then` is read as a name to show. The word `then` is read only inside `if … then … else`.
+#: ### Notes
+#: Spec 4.5.1.
+#: ### See also
+#: step(3FFCORE), if … then … else(3FFCORE)
+#:
+
+#: ## try, take
+#: ### Summary
+#: designed, not yet implemented: run the rest of a step once for each of several values, and take one afterwards
+#: ### Synopsis
+#:     try A, B, C
+#:     take B
+#: ### Description
+#: This is designed, not yet implemented. In the design, `try A, B, C` runs the rest of the step once for each value, from the same starting state, and makes one contact sheet of the results; the owner's next word picks one (`take B`). A relative word without an amount ("smaller") becomes a `try` of three values: ±10 %, ±20 % and ±30 % for scales, and 5, 10 and 15 mm for moves. Neither sentence is read today.
+#: ### Notes
+#: Spec 4.5.3.
+#: ### See also
+#: step(3FFCORE), for each(3FFCORE)
+#:
+
+#: ## for each
+#: ### Summary
+#: designed, not yet implemented: run a block of statements for each item of a list
+#: ### Synopsis
+#:     for each name in list [sorted by size|name] [, one at a time]:
+#: ### Description
+#: This is designed, not yet implemented. In the design, `for each head in heads:` runs the statements below it once for each item, in the order given or sorted by size or name, optionally stopping after each item for the owner's word. It is not read today. To compute a value for each item of a list, use `table … for … in`, which is implemented.
+#: ### Notes
+#: Spec 4.5.4.
+#: ### See also
+#: table … for … in(3FFCORE), try, take(3FFCORE), step(3FFCORE)
+#:
+
+#: ## <<n>>
+#: ### Summary
+#: a long list in an Out line, shortened: its first entries, <<n>> for the n left out, its last entries
+#: ### Synopsis
+#:     xs = table k for k in 1..30;
+#:     xs                    # {1, 2, 3, 4, 5, 6, 7, 8, <<20>>, 29, 30}
+#:     xs // ⊞               # every entry, as a column
+#:     length(xs)            # 30
+#:     xs[12]                # one entry
+#: ### Description
+#: An Out line shows a list of more than eleven entries in short: the first eight, then `<<n>>`, which stands for the n entries not shown, then the last two. Nothing is lost: the value itself is whole, and every later sentence uses all of it. Only the display is shortened, so that a list of thousands of points does not fill the notebook.
+#:
+#: The facet lists of a 3D value (`c/vertices`, `c/edges`, `c/polygons`, `g/edges`) are shortened in the same way, after their first four entries and before their last one.
+#:
+#: To see every entry, show the list as a matrix with `// ⊞` (or `// matrix form`): a flat list becomes one column, a list of lists its rows. To ask for one entry, index it from 1: `xs[12]`. `length(xs)` gives how many there are.
+#: ### Notes
+#: The notation follows that of a well-known computer-algebra system. The owner asked on 12 December 2026 that it be written down.
+#: ### Example
+#:     tips = table xyz[k] for k in tree/leaves;   # forms/lsys_graph.ff: 16 points
+#:     tips                                        # {…, <<6>>, …}: 6 of them not shown
+#:     tips // ⊞                                   # all 16
+#: ### See also
+#: //, ⊞(3FFCORE), xs[i](3FFCORE), fmt(3FFENGINE), _short(3FFENGINE)

@@ -1,0 +1,26 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# manual/00-about-the-manual.ff · How the Free Form β manual is laid out, and how to read one of its entries.
+# Last updated 18 December 2026, 14:55 (Dublin).
+
+#@ mn0001
+#: # About the manual
+#: The manual gives one entry for each word of the core language. It is the reference: `language/` and `examples/` teach, the manual settles questions.
+#: | file | covers |
+#: |---|---|
+#: | `core-1-language.ff` | sentences, naming, values, vectors, lists, operators, the symbolic core, marks and views, steps and rules |
+#: | `core-2-objects.ff` | the objects a notebook makes: points, lines, curves, planes, solids, surfaces, graphs; keywords and facets |
+#: | `core-3-operations.ff` | operations on shapes, and the list functions |
+#: | `core-4-trees.ff` | L-systems, sliders, springy branches and living trees |
+#: | `core-5-accretions.ff` | Free Form Accretions: shapes grown from rules |
+#: | `core-6-accretions-motion.ff` | accretions that move, and accretions on surfaces |
+#: | `core-6-solids.ff` | the algebra of solids: join, cut, common, complement |
+#: | `core-8-vectors.ff` | vectors, lists and the forgetful map |
+
+#@ mn0002
+#: ## How an entry is laid out
+#: Each entry opens with `## name`, and its sections with `### Summary`, `### Synopsis`, `### Description`, `### Parameters`, `### Return value`, `### Errors and messages`, `### Notes`, `### Example` and `### See also`. In a synopsis or an example, code lines are indented by four spaces.
+#: 1. A reference such as `name(3FFCORE)` in "See also" names another entry and the part of the manual it stands in. Entries marked `3FFENGINE`, `3FFBLENDER`, `3FFIDE` and the like belong to parts of the manual that describe CCN's own engine and laboratory, and are not published here.
+#: 2. A comment such as `# forms/points.ff` beside an example names the notebook of CCN's library in which the example first ran.
+#: 3. Where an entry shows "the Python the reader makes", it shows how the engine reads the sentence. It is given for understanding only: an agent writes Free Form, never that Python.
+#: 4. Where an entry says that a construct is designed and not yet built, it is not yet in the language and must not be relied upon (`language/07-not-yet.ff`).
+#: 5. Where the manual and a later chapter of `language/` differ, the chapter, being newer, prevails; such a difference is worth reporting to the custodian (`talking/01-protocol.ff`, section 7).

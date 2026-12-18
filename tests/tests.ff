@@ -1,0 +1,26 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# tests/tests.ff · Twelve tasks, each with the exact Out line its answer must show. Read tests/00-how-the-tests-work.ff first.
+# Last updated 18 December 2026, 14:55 (Dublin).
+
+#@ ts0001
+#: # The tasks
+#: | task | make the value | its Out line must be |
+#: |---|---|---|
+#: | 1 | `t1`: seven times six | `42` |
+#: | 2 | `t2`: the square root of 144, plus 3 | `15.0` |
+#: | 3 | `t3`: the list of the cubes of 1 to 5, made by a table | `{1, 8, 27, 64, 125}` |
+#: | 4 | `t4`: the sum of the odd numbers from 1 to 10, made by a table with a condition | `25` |
+#: | 5 | `t5`: a function of your own naming that cubes its argument, mapped over the list {2, 3} | `{8, 27}` |
+#: | 6 | `t6`: starting from 1, multiplying by 3, four times over, by iteration | `{1, 3, 9, 27, 81}` |
+#: | 7 | `t7`: the vector (4, 5, 6) made into a list by the forgetful map | `{4, 5, 6}` |
+#: | 8 | `t8`: the truth of 3² + 4² = 5², written as a comparison | `true` |
+#: | 9 | `t9`: the sum of 1/2^k for k from 1 to 20 | `0.9999990463` |
+#: | 10 | `t10`: a function that gives the word "pass" for 50 or more and "fail" otherwise, mapped over the list {72, 31} | `{pass, fail}` |
+#: | 11 | `t11`: the greatest common divisor of 84 and 36 | `12` |
+#: | 12 | `t12`: a ball of radius 1 whose centre is at (0, 0, 2) | the ball itself |
+
+#@ ts0002
+#: ## Notes
+#: 1. A function's own name must not be a word of the language (`language/00-the-notebook.ff`, section 6).
+#: 2. A task asks for its value to be made in the manner it states (a table, a map, an iteration); a value typed out by hand does not pass.
+#: 3. Task 9 tends to 1 as more terms are taken: the sum of the first n terms is 1 − 1/2ⁿ. Say why in page text, as the house rules ask (`language/house-rules.ff`, rule 3).

@@ -1,0 +1,145 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# manual/core-5-accretions.ff · core-language pages: Free Form Accretions, shapes grown from rules (13 December 2026)
+# Lines that begin with #: are page text: "## name" opens an entry, "### Section" one of its sections.
+
+
+#: ## is rule
+#: ### Summary
+#: name an accretion rule: a list of calls, each a shape or a rule seen through a chain of transforms
+#: ### Synopsis
+#:     tower is rule: box, tower after (up 1, scale 0.9, turn z 12, hue 8);
+#:     star is rule: 6 × (turn z 60) arm;
+#:     tip(p, t) is rule: ball after (move (p[1], p[2], t), scale 0.5), tip(p, t + 0.9);
+#:     tip(p, t) when t > 5 is rule weight 3: …;
+#: ### Description
+#: A rule is the unit of Free Form Accretions. Its body, after the colon, is a list of calls separated by commas. A call names either one of the six shapes, `box` (also `cube`), `ball` (also `sphere`), `cylinder`, `cone`, `leaf` (an almond leaf from its stalk at −0.5 to its tip at 0.5, folded along its vein) and `blob` (a ball of foliage swollen into seven lobes, flatter underneath), each of size 1 and centred on its frame, or a rule: another one, or the rule itself. A call may be followed by `after (…)`, the transforms through which it is seen, and preceded by `n × (…)`, a repeat.
+#:
+#: A rule may take arguments, written in brackets after its name: `tip(p, t)`. Every number in its body may then be an expression in the arguments and in the notebook's own names (sliders included), worked out afresh at every call. A version of a rule may hold only when a condition does (`when`), and a rule written more than once with weights chooses among its versions at random (`weight`).
+#:
+#: A rule draws nothing by itself: `grow` follows its calls, generation by generation. The sentence shows the rule as it was read, unless it ends in a semicolon.
+#: ### Errors and messages
+#: - `«…» is not a call: write box, tower after (up 1, scale 0.9), 6 × (turn z 60) arm or tip(p, t + 1)`.
+#: - `ball takes no arguments: give its size with after (scale …)`.
+#: - `a rule needs at least one call: box, or another rule`.
+#: ### Notes
+#: Written for CCN from the owner's own notebook of growing tips and the proposal of 11 December 2026; no code of any other program is used. Rule bodies keep to one line each, for readability.
+#: ### Example
+#:     tree is rule weight 3: cylinder after (scale (0.2, 0.2, 1), colour brown), tree after (up 0.5, turn x 35, scale 0.75, up 0.5);
+#:     tree is rule weight 1: ball after (scale 0.5, colour green);
+#: ### See also
+#: after(3FFCORE), × (repeat)(3FFCORE), weight(3FFCORE), when (rules)(3FFCORE), grow … depth(3FFCORE), Reader.rule(3FFENGINE)
+
+#: ## after
+#: ### Summary
+#: the transforms through which a call of a rule is seen: moves, turns, scalings and changes of colour
+#: ### Synopsis
+#:     tower after (up 1, scale 0.9, turn z 12, hue 8)
+#:     ball after (move (p[1], p[2], t), scale 2 clip(1.3 - 0.03 t, 0.1, 2), colour one of (red, white))
+#: ### Description
+#: The transforms are applied in the order written, each in the frame left by the one before, so that `up 1, turn x 30` moves first and then turns, while `turn x 30, up 1` moves along the turned axis. A call made inside a rule begins from the frame of the call that made it: the transforms add up down the generations, which is how a rule that calls itself makes a tower or a spiral.
+#:
+#: The transforms are:
+#: - `x d`, `y d`, `z d`, `up d`, `down d`: move along an axis of the present frame (`up` is `z`, `down` is `z` backwards).
+#: - `move (a, b, c)`, or `move v` with a vector or a list of three numbers.
+#: - `turn x a`, `turn y a`, `turn z a`: turn about an axis of the present frame, by `a` degrees.
+#: - `scale s`, or `scale (a, b, c)` for each axis apart; `scale 0` is refused.
+#: - `mirror x`, `mirror y`, `mirror z`: reflect.
+#: - `hue a`: turn the colour's hue by `a` degrees; `saturation f` and `brightness f`: multiply them by `f` (kept within 0 and 1).
+#: - `colour c`: a name (`orange`, `skyblue`, `brown`, …), `#rrggbb`, or `(r, g, b)` from 0 to 1, any of whose numbers may be expressions; `colour one of (red, white)`: one of them, chosen at random at every call.
+#: ### Errors and messages
+#: - `«…» is not a transform: x 1, y 1, z 1, up 1, down 1, move (a, b, c), turn x|y|z 30, scale 0.9, …`.
+#: - `scale 0 would flatten everything: give a number other than 0`.
+#: - `ivory has no value here: give it a value in the notebook, or make it an argument of the rule`: a name with no value, such as a colour not in the list.
+#: ### Example
+#:     leg(k) when k < 4 is rule: cylinder after (up 0.6, scale (0.16, 0.16, 1.2)), leg(k + 1) after (up 1.2, turn y bend, scale 0.88);
+#: ### See also
+#: is rule(3FFCORE), × (repeat)(3FFCORE), Reader.transform(3FFENGINE), Grower.apply(3FFENGINE)
+
+#: ## × (repeat)
+#: ### Summary
+#: call a rule or a shape several times, each time one step further on
+#: ### Synopsis
+#:     star is rule: 6 × (turn z 60) arm;
+#:     ring(j) is rule: 14 × (turn z 25.714) spine after (turn x 25 j);
+#: ### Description
+#: `n × (step) call` makes the call `n` times: the first from the present frame, the second after the step's transforms once, the third after them twice, and so on. The `after (…)` of the call is applied to each copy last. Thus `6 × (turn z 60) arm` sets six arms round the upright axis, 60° apart. The number may be an expression; `*` may be written for `×`.
+#: ### Example
+#:     crawler is rule: body, 8 × (turn z 45) hip after (turn z 22.5);
+#: ### See also
+#: is rule(3FFCORE), after(3FFCORE)
+
+#: ## weight
+#: ### Summary
+#: write a rule more than once and let growth choose among its versions at random
+#: ### Synopsis
+#:     tree is rule weight 3: …;
+#:     tree is rule weight 1: ball after (scale 0.5, colour green);
+#: ### Description
+#: A version written with `weight w` is added beside the versions of its rule already written; a version written without a weight replaces them (those with the same condition, when it has one). At every call one of the versions that hold is chosen, each with a chance in proportion to its weight: above, three times in four the tree branches, once in four it ends in a leaf. The choice is made by a random number from the `seed` of `grow`, so the same seed always grows the same shape.
+#: ### Example
+#:     spine is rule weight 9: thorn(0) after (up 1.35);
+#:     spine is rule weight 1: stalk(0) after (up 1.35);
+#: ### See also
+#: is rule(3FFCORE), when (rules)(3FFCORE), grow … depth(3FFCORE), collect(3FFENGINE), Grower.pick(3FFENGINE)
+
+#: ## when (rules)
+#: ### Summary
+#: a version of a rule that holds only when a condition on its arguments does
+#: ### Synopsis
+#:     tip(p, t) when t <= 5 is rule: …;
+#:     tip(p, t) when t > 5 is rule weight 3: …;
+#:     leg(k) when k >= 4 is rule: cone after (up 0.3, scale (0.14, 0.14, 0.6), colour black);
+#: ### Description
+#: The condition is read as any Free Form condition, in the rule's arguments and the notebook's names. At every call only the versions whose condition holds are candidates; among several, `weight` chooses. When no version holds, the call ends quietly: this is how a chain such as `leg(k)` stops after a set number of joints. A version written without a weight replaces only the earlier versions with the same condition.
+#: ### Example
+#:     tip(p, t) when t > 5 is rule weight 1: shell(p, t);
+#: ### See also
+#: is rule(3FFCORE), weight(3FFCORE), Grower.pick(3FFENGINE)
+
+#: ## grow … depth, grow … for … in
+#: ### Summary
+#: grow the shapes a rule makes, generation by generation, from one frame or from every seed point
+#: ### Synopsis
+#:     t = grow tower depth 40
+#:     t = grow plant depth n, seed s, colour orange, minimum size 0.02, at most 20000 shapes
+#:     coral = grow tip(p, choose(-1, 1), 0) for p in seeds depth n, seed s
+#:     w = grow tree depth 8, seed 7, unfolding over 6 s
+#: ### Description
+#: Growing starts with one call of the named rule, its arguments worked out, in the frame of the world. Every call of a rule makes the calls of its body; every call of a shape lays that shape. The calls of one generation are made together before the next. Growth stops at `depth` generations, wherever the shapes become smaller than the minimum size, or at the most shapes allowed.
+#:
+#: `for v in values` grows one start from each value, as `grow tip(p, 0) for p in seeds` grows a tip from every seed point; each start may use the value in its arguments.
+#:
+#: The options follow the depth, separated by commas, in any order:
+#: - `seed k`: the seed of every random choice (`weight`, `colour one of`, `random`, `choose`); default 1.
+#: - `colour c`: the colour of the first frame; default sky blue.
+#: - `minimum size m` (also `minimum m`): no shape or call smaller than this; default 0.02.
+#: - `at most N shapes`: default 20000.
+#: - `unfolding over T s`: play the growth over `T` seconds (see `unfolding over`).
+#:
+#: Inside rules, `random()`, `random(a)`, `random(a, b)`, `choose(x, y, …)` and `clip(x, lo, hi)` are at hand, with the usual mathematics.
+#: ### Return value
+#: One mesh of all the shapes, each with its own colour, shown in the Out of its sentence; its note gives the count of each kind of shape and how growth stopped.
+#: ### Errors and messages
+#: - `… is not a rule yet: write … is rule: box, … after (up 1, scale 0.9); first`.
+#: - `… grew nothing: …`.
+#: - `… takes 2 arguments (p, t), not 1`.
+#: ### Notes
+#: The mesh is built with NumPy, a template at a time, so tens of thousands of shapes take a moment or two; small shapes and very many shapes use coarser templates, to keep the page light. The same mesh is made in the browser and in the 3D runtime.
+#: ### Example
+#:     world = grow tip(p, 0) for p in seeds depth n, seed s
+#: ### See also
+#: is rule(3FFCORE), unfolding over(3FFCORE), grow(3FFCORE), grow(3FFENGINE), structure_grow(3FFENGINE)
+
+#: ## unfolding over
+#: ### Summary
+#: play the growth of an accretion over time, generation by generation, in the 3D runtime
+#: ### Synopsis
+#:     t = grow tree depth 8, seed 7, unfolding over 6 s
+#: ### Description
+#: The first generation stands at once; each later generation is one mesh that appears at its own moment, evenly spaced, so that after `T` seconds the whole shape stands. Time runs at 24 frames a second. The view plays it in a loop. It is made in the 3D runtime: a sentence with `unfolding over` hands its step to the 3D runtime, and the browser shows its result.
+#: ### Notes
+#: With `g` generations over `T` seconds, a new generation appears every `(24 T − 1)/(g − 1)` frames.
+#: ### Example
+#:     growing = grow urchin depth 10, seed s, unfolding over 5 s
+#: ### See also
+#: grow … depth(3FFCORE), structure_grow(3FFENGINE)

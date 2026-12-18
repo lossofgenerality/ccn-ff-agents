@@ -1,0 +1,76 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# language/03-functions.ff · The core language, chapter 3: functions, mapping and iteration (17 December 2026, at CCN's request).
+#   Last updated 17 December 2026. Part I of the book /book/core/. Every Out below was printed by Free Form itself.
+
+#@ r67byy
+#: # Functions, mapping and iteration
+#: A function is a rule that turns arguments into a value. Free Form writes one in two ways: **with a name**, by a formula in its parameters, `f(x) = 2 x + 1`; and **without a name**, where a value may stand, `x -> x^2`. A function is itself a value: it may be named, kept in a list, or handed to another function such as `map` or `iterate`.
+
+#@ 8ymphv
+#: ## 1. A function with a name
+#: `f(x) = formula;` defines f, a function of x. The parameters are named in the brackets, separated by commas. The body is not worked out when the function is defined, but each time it is called, with the arguments put for the parameters. A product may be written by juxtaposition: `2 x` is 2 × x.
+
+#@ 7m5w98
+step 1 (a function with a name):
+  f(x) = 2 x + 1;    # Out: f is a function of x: f(x) = 2 x + 1
+  f(3)    # Out: 7
+  f(10)    # Out: 21
+  g(x, y) = x^2 + y^2;    # Out: g is a function of x, y: g(x, y) = x^2 + y^2
+  g(3, 4)    # Out: 25
+  hyp(x, y) = sqrt(g(x, y));    # Out: hyp is a function of x, y: hyp(x, y) = sqrt(g(x, y))
+  hyp(3, 4)    # Out: 5.0
+
+#@ h4mm89
+#: ## 2. A choice inside a function
+#: `if condition then value else value` chooses one of two values; only the chosen one is worked out, and both branches must be written. Inside the condition `=` compares and never names.
+
+#@ 4hspwt
+step 2 (a choice inside a function):
+  sign(x) = if x < 0 then -1 else 1;    # Out: sign is a function of x: sign(x) = if x < 0 then -1 else 1
+  sign(-7)    # Out: -1
+  sign(2)    # Out: 1
+  clip(x) = if x > 1 then 1 else if x < 0 then 0 else x;    # Out: clip is a function of x: clip(x) = if x > 1 then 1 else if x < 0 then 0 else x
+  clip(1.7)    # Out: 1
+  clip(0.25)    # Out: 0.25
+
+#@ yywzan
+#: ## 3. A function without a name
+#: `x -> body` (or `x → body`) is a function of x written where a value may stand. Several parameters are separated by commas: `x, y -> x + y`. Such a function may be named like any other value.
+
+#@ bax5xr
+step 3 (a function without a name):
+  square = x -> x^2    # Out: a function
+  square(12)    # Out: 144
+  add = x, y -> x + y    # Out: a function
+  add(2, 3)    # Out: 5
+
+#@ rzb585
+#: ## 4. Mapping a function over a list
+#: `map(f, xs)` is the list of f applied to each entry of xs. The function may be named or written in place.
+
+#@ h2x93j
+step 4 (mapping):
+  map(square, {1, 2, 3, 4})    # Out: {1, 4, 9, 16}
+  map(x -> x / 2, {10, 20, 30})    # Out: {5, 10, 15}
+  map(f, 1..5)    # Out: {3, 5, 7, 9, 11}
+
+#@ hhprmw
+#: ## 5. Iterating a function
+#: `iterate f from x0 n times` is the list x0, f(x0), f(f(x0)), … with n applications. Below, the rule x ↦ x/2 + 1/x, Hero's method for √2, settles on 1.41421 within four steps.
+
+#@ 437g8w
+step 5 (iterating):
+  iterate (x -> 2 x) from 1 6 times    # Out: {1, 2, 4, 8, 16, 32, 64}
+  iterate (x -> x / 2 + 1 / x) from 1 5 times    # Out: {1, 1.5, 1.41667, 1.41422, 1.41421, 1.41421}
+  sqrt(2)    # Out: 1.4142135624
+
+#@ 9geb4p
+#: ## 6. Sums and products by a rule
+#: `sum e for k from a to b` adds the values of e; `product e for k from a to b` multiplies them. They are the summation and product signs Σ and Π written in words.
+
+#@ vbuz8z
+step 6 (sums and products):
+  sum k^2 for k from 1 to 10    # Out: 385
+  sum 1 / k^2 for k from 1 to 1000    # Out: 1.6439345667
+  π^2 / 6    # Out: 1.6449340668
+  product k for k from 1 to 6    # Out: 720

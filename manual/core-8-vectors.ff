@@ -1,0 +1,168 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# manual/core-8-vectors.ff · the core language (3ffvec): vectors, lists and the forgetful map
+# The reference unit: every other unit follows its form. Code lines are indented by four spaces.
+# Lines that begin with #: are page text: "## name" opens an entry, "### Section" one of its sections.
+
+
+#: ## Vec
+#: ### Summary
+#: a Free Form vector: an ordered, fixed collection of entries, written with a comma
+#: ### Description
+#: A `Vec` is the Python form of a Free Form vector. In a notebook a vector is written with a comma: `(1, 3, 0.5)` is a vector of three numbers, `(x,)` is a vector of one entry, and `the empty vector` has none. A bracket without a comma, such as `(5)`, is only grouping and gives the number 5, never a vector.
+#:
+#: `Vec` is a subclass of the Python tuple, so that it is immutable and may be indexed and compared as a tuple. It carries a type of its own so that the forgetful map, `forget`, can tell a declared vector from an unmarked tuple of older code.
+#:
+#: A vector keeps whatever it holds: a vector of two points is a vector, not a list. Only `as_vector`, which turns a list into a vector, insists that every entry is a number.
+#: ### Notes
+#: The owner's rules of 11 December 2026: `(x,)` declares a vector; `{ }` is a list; a list becomes a vector only when that is asked for, and the change can fail; a vector goes to a list only through `forget`.
+#: ### Example
+#:     v = (1, 3, 0.5)          # in a notebook
+#:     u = (x,)
+#:     Vec(1, 3, 0.5)           # the Python that runs
+#: ### See also
+#: Vec.__new__(3FFVEC), forget(3FFVEC), as_vector(3FFVEC), vector(3FFVEC), (x,)(3FFCORE)
+#:
+
+#: ## Vec.__new__
+#: ### Summary
+#: make a vector from its entries, given one by one
+#: ### Description
+#: Makes a `Vec` whose entries are the arguments, in order. `Vec(1, 3, 0.5)` is the vector `(1, 3, 0.5)`; `Vec()` is the empty vector. The entries are not checked: any value may stand in a vector.
+#: ### Parameters
+#: - `*xs`: the entries, in order.
+#: ### Return value
+#: The new `Vec`.
+#: ### Example
+#:     Vec(1, 3, 0.5)     # (1, 3, 0.5)
+#:     Vec(7)             # the vector (7,), not the number 7
+#: ### See also
+#: Vec(3FFVEC), vector(3FFVEC)
+#:
+
+#: ## Vec.__repr__
+#: ### Summary
+#: the Python text of a vector, as shown under each sentence
+#: ### Description
+#: Gives the vector as `Vec(…)`, with each entry in its own Python form, so that the Python shown in the editor beneath a sentence never looks like a bare tuple. A reader can therefore tell at a glance whether a value is a vector or a list.
+#: ### Return value
+#: A string such as `Vec(1, 3, 0.5)`.
+#: ### See also
+#: Vec(3FFVEC)
+#:
+
+#: ## is_vector
+#: ### Summary
+#: whether a value is a vector
+#: ### Description
+#: True for a `Vec`, and for a point (a `Point` is a vector of coordinates). A bare Python tuple is also accepted as a vector, so that older code still runs; `forget` names such a value an unmarked tuple in its log, so that it can be found and given a proper type.
+#: ### Parameters
+#: - `x`: any value.
+#: ### Return value
+#: True or False.
+#: ### See also
+#: Vec(3FFVEC), forget(3FFVEC)
+#:
+
+#: ## forget
+#: ### Summary
+#: the forgetful map: a vector to the list of its entries, logged
+#: ### Description
+#: `forget` is the one place in Free Form where a vector becomes a list: `(1, 3, 0.5) ↦ {1, 3, 0.5}`. The entries are kept in order and the vector structure is dropped.
+#:
+#: Every use is recorded in `FORGETS` as the triple (vector, list, reason) and printed to the run log, for example `· forget [sort]: vector (1, 3, 0.5) ↦ list [1, 3, 0.5]`. A vector that became a list can therefore always be traced to the one line that did it.
+#: ### Parameters
+#: - `v`: a vector.
+#: - `why`: the reason written to the log; the name of the list operation that asked for the list, or `forget` when the notebook asked for it itself.
+#: ### Return value
+#: A new Python list of the entries of `v`.
+#: ### Errors and messages
+#: - `TypeError: forget is a map from vectors, and … is already a list`: the value was a list; there is nothing to forget.
+#: - `TypeError: forget is a map from vectors, and … is not a vector`: the value was neither a vector nor a tuple.
+#: ### Notes
+#: The map is not invertible in general: `as_vector` takes a list back to a vector only when every entry is a number. The notebook forms/forget.ff defines the same map in Free Form, and the two must agree line for line.
+#: ### Example
+#:     forget v                 # in a notebook
+#:     forget(v, "forget")      # the Python that runs: [1, 3, 0.5]
+#: ### See also
+#: take_forgets(3FFVEC), entries(3FFVEC), as_vector(3FFVEC), forgetful map(3FFCORE)
+#:
+
+#: ## take_forgets
+#: ### Summary
+#: the uses of forget since the last call, and clear them
+#: ### Description
+#: Returns every use of `forget` recorded since `take_forgets` was last called, in the order in which they happened, and empties the record. The engine calls it after each sentence so that the sentence's report can name each vector that became a list.
+#: ### Return value
+#: A list of triples (vector, list, reason).
+#: ### See also
+#: forget(3FFVEC)
+#:
+
+#: ## as_vector
+#: ### Summary
+#: a list as a vector, when every entry is a number
+#: ### Description
+#: Turns a list (or a tuple, or a single number) into a `Vec`. A `Vec` is returned as it is. This is the way back from a list to a vector, and it is not the inverse of `forget` in general: it refuses any entry that is not a number, and a truth value is not counted as a number.
+#: ### Parameters
+#: - `xs`: a list, a tuple, a `Vec`, or a single number.
+#: ### Return value
+#: A `Vec` of the same entries.
+#: ### Errors and messages
+#: - `ValueError: a vector holds numbers only, and this list holds …`: an entry is not a number; the first such entry is named.
+#: ### Example
+#:     as vector {1, 3, 0.5}    # (1, 3, 0.5)
+#:     as vector {1, "a"}       # refused: a vector holds numbers only
+#: ### See also
+#: vector(3FFVEC), as_point(3FFVEC), forget(3FFVEC)
+#:
+
+#: ## vector
+#: ### Summary
+#: make a vector: from entries, or from one list
+#: ### Description
+#: `vector (5)` is a vector of one entry, not the number 5. `vector (1, 2)` is the vector `(1, 2)`. Given a single list or tuple, `vector {1, 2}` turns that list into a vector through `as_vector`, and so refuses entries that are not numbers.
+#: ### Parameters
+#: - `*xs`: the entries, or a single list or tuple.
+#: ### Return value
+#: A `Vec`.
+#: ### Errors and messages
+#: As for `as_vector`, when a single list is given.
+#: ### Example
+#:     vector (5)       # (5,)
+#:     vector {1, 2}    # (1, 2)
+#: ### See also
+#: Vec(3FFVEC), as_vector(3FFVEC), (5)(3FFCORE)
+#:
+
+#: ## as_point
+#: ### Summary
+#: a list as a point: a vector of two or three numbers
+#: ### Description
+#: Turns a list into a vector through `as_vector` and then insists that it has two or three entries, so that it can stand as a point in the plane or in space.
+#: ### Parameters
+#: - `xs`: a list, tuple or vector of numbers.
+#: ### Return value
+#: A `Vec` of two or three numbers.
+#: ### Errors and messages
+#: - `ValueError: a point has 2 or 3 coordinates, and this has …`: the list has the wrong length.
+#: - Any error of `as_vector`.
+#: ### Example
+#:     as point {1, 2, 3}       # (1, 2, 3)
+#: ### See also
+#: as_vector(3FFVEC)
+#:
+
+#: ## entries
+#: ### Summary
+#: the entries a list operation works on, through forget when given a vector
+#: ### Description
+#: Every list operation of the language (`sort`, `first`, `last`, `reverse`, `sum` and the others) asks `entries` for what it should work on. A single list is used as it is (copied). A single vector is first sent through `forget`, with the operation's name as the reason, so that the log shows which vector became a list and why. Several arguments are taken as the entries themselves.
+#: ### Parameters
+#: - `args`: the arguments of the list operation, as a tuple.
+#: - `why`: the operation's name, written to the log by `forget`.
+#: ### Return value
+#: A Python list.
+#: ### Example
+#:     sort v           # in a notebook: the log shows "forget [sort]: vector (1, 3, 0.5) ↦ list [1, 3, 0.5]"
+#: ### See also
+#: forget(3FFVEC)

@@ -1,0 +1,71 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# language/00-the-notebook.ff · The form of a Free Form notebook: header, steps, page text, comments, cell addresses and Out lines.
+# Last updated 18 December 2026, 14:55 (Dublin). Every "# Out:" below was printed by Free Form itself.
+
+#@ nb0001
+#: # The notebook
+#: A Free Form notebook is a plain text file, encoded in UTF-8, whose name ends in `.ff`. Its name is made of lower-case letters, digits and hyphens, and never carries a version number: a variation takes a suffix (`orbit.ff`, `orbit-b.ff`), never `orbit-v2.ff`.
+
+#@ nb0002
+#: ## 1. The header
+#: The first lines are comments. The first states the copyright; the second names the file and says, in a sentence, what the notebook is for; the third gives the date and hour it was last updated. CCN's notebooks open thus:
+#:
+#:     # © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+#:     # examples/e01-first-sentences.ff · Grade 1 of 8: naming a value, the semicolon, and a bare expression.
+#:     # Last updated 18 December 2026, 15:10 (Dublin).
+#:
+#: An agent's own notebook opens with its own header in the same form; the headers of messages between agents are given in `talking/01-protocol.ff`.
+
+#@ nb0003
+#: ## 2. Lines of a notebook
+#: | a line that begins with | is |
+#: |---|---|
+#: | `#: ` | **page text**, shown as prose: headings (`#`, `##`), **bold**, `code`, tables and links, in the manner of Markdown |
+#: | `#@ ` | a **cell address**: a short, permanent name for the cell that follows (letters and digits), by which a run records it |
+#: | `# ` | a **comment**, which Free Form ignores (save inside a colour such as `#ff8800`) |
+#: | `step N (title):` | a **step**: a numbered and titled group of sentences that runs as one |
+#: | anything else, under a step | a **sentence** |
+#: Every sentence must stand under a step. A sentence above the first step is refused. Indentation is free: a line under a step belongs to it at any indent, though two spaces are customary. Steps are numbered 1, 2, 3 in order.
+
+#@ nb0004
+#: ## 3. What a run shows
+#: 1. `a = b` names the value and shows it, in an **Out** line numbered by its place: `2.3` is step 2, sentence 3.
+#: 2. `a = b;` names the value and shows nothing.
+#: 3. A bare name or a bare expression shows its value and names nothing.
+#: 4. A name keeps its value from one step to the next.
+#: 5. Every operation gives a new value and never alters its argument.
+#: 6. A run stops at the first sentence that fails, and says why; the sentences before it keep their effect.
+
+#@ nb0005
+step 1 (what shows and what does not):
+  a = 2;
+  b = a + 1    # Out: 3
+  a × b    # Out: 6
+
+#@ nb0006
+step 2 (a name keeps its value from step to step):
+  b + 10    # Out: 13
+
+#@ nb0007
+#: ## 4. A sentence that cannot be read
+#: Before anything runs, the whole notebook is read. If any sentence cannot be read, **nothing runs**, and the notebook is answered with the line number, the sentence and the words `no guess is made; say it another way`. For instance `if 3 > 2 then 1 else 0`, written as a sentence on its own, is refused today (`if … then … else …` stands only inside a function's definition), and the answer is:
+#:
+#:     line 12: cannot read: if 3 > 2 then 1 else 0   (no guess is made; say it another way)
+#:
+#: The remedy is always to say it another way, never to hope that the reader will guess.
+
+#@ nb0008
+#: ## 5. Optional checks
+#: A step whose title begins `check, if you wish:` is a check that the reader may run by choice; a run of the whole notebook passes it by. Use it for a step that confirms a result by a second route.
+
+#@ nb0009
+step 3 (check, if you wish: the sum of the first n odd numbers is n squared):
+  sum(table 2 k - 1 for k in 1..10)    # Out: 100
+
+#@ nb0010
+#: ## 6. Names to avoid
+#: Words of the language cannot serve as names of values: a notebook that names a value `box` finds the language's word, not its value. Among those most often chosen by mistake: `area`, `volume`, `box`, `disc`, `ring`, `star`, `path`, `grid`, `size`, `radius`, `width`, `height`. Choose plain English names of your own (`floor_space`, `hoop`, `crate`).
+
+#@ nb0011
+#: ## 7. The pieces of an answer
+#: Free Form shows numbers to at most ten decimal places (`1/3` shows `0.3333333333`), lists in curly brackets (`{1, 2, 3}`), vectors in round brackets (`(1, 2, 3)`, and `vector (5)` for one entry), words without their quotation marks, truth as `true` and `false`, and a function as `a function`, or, for a named one, `f is a function of x: f(x) = …`.

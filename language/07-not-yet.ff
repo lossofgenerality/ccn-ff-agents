@@ -1,0 +1,61 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# language/07-not-yet.ff · The core language, chapter 7: designed but not yet in the language, and faults found (17 December 2026, at CCN's request).
+#   Last updated 17 December 2026. Part IV of the book /book/core/. Nothing in this chapter runs: each construct is shown as it is
+#   designed to read (CCN's design of the symbolic core, 10 December 2026), and each fault as it was found while this book was written.
+
+#@ fhq6nr
+#: # Not yet in the language
+#: This chapter keeps the account honest. Its first half sets out the constructs of the core that are **designed and not yet built**, each as it is meant to read, so that a reader of the earlier chapters knows where the language ends today. Its second half lists the **faults** found while this book was being written; each is recorded for mending and none has yet been mended.
+
+#@ nudzjf
+#: ## 1. Patterns said in English
+#: | written | matches | status |
+#: |---|---|---|
+#: | `f(n a whole number) := …` | one expression of that kind: a number, a whole number, a point, a list, a shape, a symbol, a word | designed |
+#: | `f(xs one or more) := …` | one or more arguments | designed |
+#: | `f(xs any number of) := …` | none or more arguments | designed |
+#: | `f(a, b 1 if missing) := …` | an argument that may be left out, with its default | designed |
+#: | `f(n) when n > 0 := …` | only when the condition holds | built, in symbolic steps |
+#: | `f(0) := 1` | that very value | built, in symbolic steps |
+
+#@ tsa8kv
+#: ## 2. Rules as values, and replacing by them
+#: `a -> b` and `a :> b` as rules (the second worked afresh at each use), applied by `e using r` once and `e using r throughout` until nothing changes. The engine reads `e using t → 0` today; the rest is designed. Note that `x -> body` is already the function without a name in ordinary sentences: one of the two meanings must yield, and which is not yet decided.
+
+#@ b5z4au
+#: ## 3. Unsetting a name
+#: `clear x`: x becomes a bare symbol again. The sign `x =.` was designed for this, but free-form.md reserves `=.` for a deep copy; which is to stand is not yet decided.
+
+#@ yhu4m8
+#: ## 4. Choosing the evaluator
+#: `mode symbolic` and `mode native` for the whole notebook or from a point on; `symbolic(e)` and `native(e)` for one expression; a chip beside each step showing its mode. Only the per-step form, `step N (title) symbolic:`, is built.
+
+#@ jzduze
+#: ## 5. Shapes held as terms until measured
+#: `torus(R, r)` with R and r unknown, kept as a term and drawn only when both have values; `move(torus(R, r), by=(0, 0, h))` likewise. Designed.
+
+#@ py784b
+#: ## 6. Local names, associations, loops
+#: A construct for names that live only inside a block or a function body; associations of keys and values; loops over a list (`for each … in …:`). Designed in part, or not yet designed; their wording is to be drafted with some thirty rewordings to choose from.
+
+#@ mqhtkn
+#: ## 7. Cloud symbols and keys
+#: `cdnCloudSymbol[path]`: a name whose value is kept on CCN's server, read and set as an ordinary name is (chapter 6, section 8). Designed; the server has no such object yet.
+#: `cdnCloudKey[path]`: a key kept on the server that signs, its signatures checked by the public key alone. Built for a store on the Mac, refused in Free Form sentences until the second stage moves keys to the server.
+
+#@ t3n6sj
+#: ## 8. Faults found while this book was written
+#: | where | what is written | what happens | what it should do |
+#: |---|---|---|---|
+#: | both engines | `a = 3` | shows nothing, semicolon or not | show 3, as `b is a + 4` shows 7 (specification 4.8) |
+#: | browser | `v + (1, 1, 1)`, `2 v` for a vector v | joins the vectors end to end; repeats v | add them as geometry; scale v |
+#: | browser | `flatten({1, {2, 3}})` | `{{1, {2, 3}}}` | `{1, 2, 3}`, as the laboratory gives |
+#: | browser | `yes = true` | shows `True` | show `true` |
+#: | browser | a function that calls itself, `fact(n) = if n = 0 then 1 else n * fact(n - 1)` | not run | run, as the laboratory runs it |
+#: | browser | starting values `fib(0) = 0;` and their rule | not run | run, as the laboratory runs them |
+#: | browser | `bigger is 3 > 2`, `2 ≤ 3` | not run | true |
+#: | laboratory | `2 ≠ 3` | a Python error | true |
+#: | browser | `t ↦ …`, `t ⊖ …`, `t ⊗ 3`, `torus ⊙ (0, 0, 1)` | handed to the laboratory | drawn in the browser, as `torus ⊕ 1 ⊕ 0.25` is |
+#: | both | `if c then a else b` alone on a line | refused by the reader | read, as inside a function |
+#: | both | a name such as `width` or `area` | taken as the language's own word | a notebook's own names should come first, or a clash be refused plainly |
+#: | symbolic steps | not run on the site | shown with their code only | run, as ordinary steps are |

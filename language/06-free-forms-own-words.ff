@@ -1,0 +1,84 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# language/06-free-forms-own-words.ff · The core language, chapter 6: words made for Free Form (17 December 2026).
+#   Last updated 17 December 2026. Part III of the book /book/core/. A guide in words; each construct is run in its own notebook,
+#   listed in this part of the book.
+
+#@ d4c5km
+#: # Words made for Free Form
+#: Beside the constructs that every symbolic language shares, Free Form has words made for it, and which have no counterpart elsewhere or reach further. This chapter sets each one out with its examples, as the language reads them; the notebooks listed after it in this part of the book run them.
+
+#@ vunw3r
+#: ## 1. Vectors and the forgetful map
+#: | written | means |
+#: |---|---|
+#: | `(x,)` | a vector of one entry: the trailing comma declares it a vector |
+#: | `(5)` | the number 5: brackets without a comma only group |
+#: | `forget(v)`, `v as a list` | the one passage from a vector to a list, recorded in the run's log |
+#: CCN relates `forget` to the forgetful functor of category theory, and so to monads, which are to enter the core in time (CCN, 12 December 2026). Notebook: *Vectors*.
+
+#@ rq85kw
+#: ## 2. The Symbolic Torus: properties added, taken away, replaced, repeated and placed
+#: | operator | means | example |
+#: |---|---|---|
+#: | `⊕` | adds a property; commutative | `torus ⊕ diameter of 2.5 ⊕ an inner diameter of 1.5` |
+#: | `⊖` | takes a property back to its default | `t ⊖ hole` |
+#: | `↦` | replaces a property, keeping the others | `t ↦ minor radius 0.1` |
+#: | `⊗` | repeats; commutative | `t ⊗ 3`, `5 ⊗ t ⊗ by (0, 0, 0.6)` |
+#: | `⊙` | puts a value in a place, before or after | `torus ⊙ (0, 0, 1)` |
+#: Three forms name one torus: the Minimal Form `torus 1 0.25`, the Symbolic Form `torus ⊕ 1 ⊕ 0.25` (the larger number is the major radius, whatever the order) and the Module Form `torus[1, 0.25]`, the form for rewriting. ⊕ binds tightest, then ↦ and ⊖, then ⊗, then ⊙. Notebook: *A torus in English*.
+
+#@ beepma
+#: ## 3. The algebra of solids
+#: | written | means |
+#: |---|---|
+#: | `a ∪ b`, `a + b` | the union of two solids |
+#: | `a - b` | the difference (CCN chose the plain sign, 11 December 2026) |
+#: | `a ∩ b` | the common part; binds before `-` |
+#: | `a △ b` | the symmetric difference: what lies in one alone |
+#: | `aᶜ` | the complement: all space outside a; shown clipped, or hidden by `complements hidden;` |
+#: | `s/tree` | the term of a solid, drawn as a live string diagram |
+#: The laws (De Morgan's, absorption, the empty solid ∅) are applied to the term before any mesh is made. Notebook: *Solids: the basics*.
+
+#@ 6u6s5q
+#: ## 4. Matrices of mechanics
+#: | written | means |
+#: |---|---|
+#: | `⋱ (m₁, m₂, m₁)` | the diagonal matrix of a list |
+#: | `⋰ (a, b, c)` | the anti-diagonal matrix |
+#: | `q = coordinates for 3 bodies in 1 dimensions` | a fresh family of coordinates q₁, q₂, q₃ and their velocities |
+#: | `W = neighbours 1 … 3 in a row` | a graph of neighbours, from which `laplacian of W` |
+#: | `L = lagrangian …`, `Λ 5 of L` | a Lagrangian, and the Lagrange operator on it |
+#: Still to come, from CCN's graph_lagrangian notebook: families such as `m₍₃₎` with members that may be set (`m₃ = m₁`), the rewriting of coordinates `η : xᵢ`, and renaming for the page with `§`. Notebook: *Symbolic mechanics: the sentences*.
+
+#@ 956am4
+#: ## 5. Equations and held phrases
+#: `decay is y′ = −k y;` names an equation; `d = solve decay for y(x), starting with y(0) = 1, exactly` solves it, and always says how. `inactive[…]` with `activate`, and `holdform[…]` with `release`, hold a phrase from being worked (chapter 4). Notebook: *First steps with differential equations*.
+
+#@ zawcn2
+#: ## 6. The parts of a value: name/facet
+#: A value made by a sentence carries its parts, read with a slash: `c/vertices` of a shape, `hum/peak` of a solution, `d/formula` and `d/check` of an exact answer, `sol/2/peak` of the second branch of a solution with several. The facets are computed when the value is made.
+
+#@ juvbtf
+#: ## 7. Pictures and pins
+#: `name★ 🏞️` tags a name with its picture (commutative, and distributing over a list); `📍` pins points on a picture or a mesh, `👀` bulges, `🎨` colours: postfix products read as "given this picture, …". These were the first words of the language, made for Hoshino's face (9 December 2026).
+
+#@ hatm53
+#: ## 8. Cloud objects and cloud symbols: CCN's own cloud system
+#: Two systemic symbols reach CCN's cloud system: **cdnCloudObject**, an object kept at a path on CCN's server, which is built and set out below; and **cdnCloudSymbol**, a name whose value is kept there, which is designed and not yet built (at the end of this section).
+#: A **systemic symbol** names a part of the system the notebook runs in, here CCN's own cloud system, rather than a shape or a number. It is written in the Module Form, `name[…]`, and has Python beneath it, the package `cdn_cloud`, which does the work. Every object is kept **only on the server**, whether the notebook runs on the Mac or on the site, and no key is ever kept on the computer that runs the notebook. A path begins with the domain `/cdn`, then the group (`ccn` or `ccn2`), then the object's name. Every sentence is a value: written with `;` it is silent, and without it it shows what it made.
+#: | sentence | what it does |
+#: |---|---|
+#: | `load = cdnCloudObject["/cdn/trials/deliveries/load-42"];` | names a data object at a path on the server |
+#: | `put {"status" -> "picked up", "bags" -> 3} in load` | the first `put` makes the object, a later one replaces its value |
+#: | `add = cdnCloudFunction["/cdn/trials/api/add", (a, b) ↦ a + b];` | keeps a function at a path |
+#: | `invoke add with a = 2, b = 3` | the server works the function out on the values given, which arrive as data and are never run as a program: `5` |
+#: | `publish add` | the function made public: it answers at its own web address, the values given in the address |
+#: | `make load private` | the object kept private: the web is told only that there is no such object |
+#: | `cdnCloudList["/cdn/trials"]` | the names kept under a path |
+#: | `load/value`, `load/kind`, `load/permission`, `add/address` | the facets: what the server knows of an object |
+#: A refusal is shown as ✗ with its reason: a path without the domain and folder, a path in another domain, a value put into a function, the value of a function, and the address of a private object are all refused. Keys and signing (`cdnCloudKey`) come in a second stage, and until then are refused; their keys too will be kept only on the server. Notebooks: *Cloud objects in Free Form sentences*, and *Cloud objects*.
+#: **cdnCloudSymbol** (designed, not yet built). A cloud symbol is a name of the notebook whose value lives on the server rather than in the notebook, so that it outlasts the run and is shared by every notebook that names it. As designed: `visits = cdnCloudSymbol["/cdn/trials/visits"];` ties the name to the server; a bare `visits` then reads the value kept there, and `visits = visits + 1` sets it there, exactly as an ordinary name is read and set. Its wording and its place in the package `cdn_cloud`, which has as yet only data and function objects, are to be settled with CCN.
+
+#@ knfe9n
+#: ## 9. Values at paths
+#: The rule of no files (free-form.md 2.2): every value lives at a path, `var/sub` within a notebook or `/group/user/program/var` outside it, and a variable that is missing returns its own name, as a symbol does in a symbolic step. It is designed; the store beneath it is built for the server mode.

@@ -1,0 +1,1567 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# manual/core-3-operations.ff · the core language (3ffcore), group 3: the operations and list functions of a .ff notebook
+# Each page: the forms a user types (SYNOPSIS), the Python the reader makes of them, and what the 3D runtime then does.
+# Lines that begin with #: are page text: "## name" opens an entry, "### Section" one of its sections.
+
+
+#: ## move
+#: ### Summary
+#: a new value, moved by a vector or set at a place
+#: ### Synopsis
+#:     move v by (dx, dy, dz)
+#:     move v at (x, y, z)
+#:     move v to (x, y, z)
+#:     v ⊙ (x, y, z)
+#: ### Description
+#: `move` gives a copy of a value displaced by a vector (`by`) or placed with its origin at a point (`at`, or its synonym `to`). The reader turns `move c by (1, 0, 0)` into `move(c, by=Vec(1, 0, 0))`; the 3D runtime then runs it.
+#:
+#: A 3D value is copied (object and mesh) and the copy's location is changed; the original stays where it was (spec 4.9, rule 1). A list is moved entry by entry, and a point gives a new point. When both are given, `at` wins over `by`.
+#: ### Parameters
+#: - `v`: the value: a 3D value, a point, or a list of either.
+#: - `by`: the displacement, a vector of 2 or 3 numbers (a missing z is 0); default `(0, 0, 0)`, no movement.
+#: - `at`, `to`: the place the value's origin goes to; default none, so `by` is used.
+#: ### Return value
+#: A new 3D value, a new point, or a new list of the same kind.
+#: ### Notes
+#: `move head so eye-midpoint = (0, 0, 0)` is a different sentence, a step of the face work, read by its own pattern and not by this operation. The sign ⊙ (Symbolic Torus) is written as `move v at place`.
+#: ### Example
+#:     s = move c by (0, 0, 1)        # move(c, by=Vec(0, 0, 1)): c one metre higher; c itself unchanged
+#:     move (1, 2, 3) by (1, 0, 0)    # the point (2, 2, 3)
+#: ### See also
+#: turn(3FFCORE), scale(3FFCORE), ⊙(3FFCORE), by(3FFCORE), at(3FFCORE)
+
+#: ## turn
+#: ### Summary
+#: a new value, turned by an angle about an axis
+#: ### Synopsis
+#:     turn v by 45° about z
+#:     turn v by angle about (a, b, c)
+#:     turn v by angle about x at (x, y, z)
+#: ### Description
+#: `turn` gives a copy of a value rotated by an angle about an axis. The angle is in radians; the degree sign makes the conversion, so `45°` becomes `45 * DEG`. The axis is `x`, `y`, `z` or any vector, which is normalised. `turn c by 45° about z` becomes `turn(c, by=45 * DEG, about='z')`.
+#:
+#: A 3D value is copied and turned about an axis through its own origin, or through `at` when given; the rotation is written into the object's basis matrix, so it holds at once. A point is turned about the world origin (or `at`). A list is turned as one rigid body: every entry about the same axis through the origin (or `at`), not each about itself.
+#: ### Parameters
+#: - `v`: a 3D value, a point or a list.
+#: - `by`: the angle in radians (write `°` for degrees); default 0.
+#: - `about`: `x`, `y`, `z` or a vector; default `z`.
+#: - `at`: a point the axis passes through; default the value's own origin (the world origin for points and lists).
+#: ### Return value
+#: A new 3D value, point or list.
+#: ### Notes
+#: Turning keeps the number of vertices, so it may be used inside `animate` (spec 4.10, rule 3).
+#: ### Example
+#:     turn c by 45° about z                 # turn(c, by=45 * DEG, about='z')
+#:     turn c by 90° about (1, 1, 0) at (0, 0, 0)
+#: ### See also
+#: move(3FFCORE), scale(3FFCORE), mirror(3FFCORE), about(3FFCORE)
+
+#: ## scale
+#: ### Summary
+#: a new value, scaled by a factor or by one factor per axis
+#: ### Synopsis
+#:     scale v by k
+#:     scale v by (sx, sy, sz)
+#:     scale v by k at (x, y, z)
+#: ### Description
+#: `scale` gives a copy of a value enlarged or reduced. One number scales all three axes alike; a vector of three numbers scales each axis by its own factor. A 3D value is scaled about its own origin (or about `at`); a point is scaled about the world origin (or `at`), and a list entry by entry with the same centre.
+#:
+#: `scale c by 2` becomes `scale(c, by=2)`. The product sign does the same for a 3D value: `2 * c` is `scale(c, by=2)`.
+#: ### Parameters
+#: - `v`: a 3D value, a point or a list.
+#: - `by`: a number or `(sx, sy, sz)`; default 1, no change.
+#: - `at`: the fixed point of the scaling; default the value's origin (the world origin for points and lists).
+#: ### Return value
+#: A new 3D value, point or list.
+#: ### Notes
+#: `scale photo so |pupil-l − pupil-r| = 62 mm` and `scale head 0.85 about eye-midpoint` are steps of the face work, read by their own patterns.
+#: ### Example
+#:     scale c by 0.5
+#:     scale c by (1, 2, 1)          # twice as deep, the same width and height
+#: ### See also
+#: move(3FFCORE), turn(3FFCORE), shear(3FFCORE), by(3FFCORE)
+
+#: ## copy
+#: ### Summary
+#: n copies of a value, equally spaced along a line or curve, or each a step from the last
+#: ### Synopsis
+#:     copy v n along path
+#:     copy v n by (dx, dy, dz)
+#:     copy v n
+#:     v ⊗ n ⊗ along path
+#: ### Description
+#: With `along`, `copy` places n copies of the value at equal distances along a line or curve, both ends included; each copy is the value moved so that its origin sits at its place, and the copies are joined into one 3D value (the moved copies are then removed from the scene). Without `along`, `copy` is `array`: copies in a row, each a step from the last.
+#:
+#: Given a point instead of a 3D value, the result is a list of points: each place on the path, offset by the point.
+#: ### Parameters
+#: - `v`: a 3D value or a point.
+#: - `n`: how many copies; default 2.
+#: - `along`: a line or curve (a 3D value drawn from a path) or a list of points.
+#: - `by`: the step between copies when there is no path; default as for `array`.
+#: ### Return value
+#: One 3D value holding the copies, each keeping its colour; or a list of points.
+#: ### Errors and messages
+#: - `… is not a line or curve`: the value given to `along` was drawn from no path.
+#: ### Notes
+#: The repeat sign is written the same way: `ball 0.2 ⊗ 5 ⊗ along s` becomes `copy(ball(0.2), 5, along=s)`.
+#: ### Example
+#:     b is ball 0.2;
+#:     s is curve ((0, 0, 0), (1, 0, 1), (2, 0, 0), (3, 0, 1));
+#:     beads = copy b 8 along s       # copy(b, 8, along=s): eight balls along the curve
+#: ### See also
+#: array(3FFCORE), sweep(3FFCORE), ⊗(3FFCORE), curve(3FFCORE), along(3FFCORE)
+
+#: ## array
+#: ### Summary
+#: n copies of a value in a row, each a step from the last
+#: ### Synopsis
+#:     array v n by (dx, dy, dz)
+#:     array v n
+#: ### Description
+#: `array` makes n copies of a value, the k-th moved by k times the step (the first stays in place), and joins them into one 3D value. Without a step, the copies stand side by side along x, each its own width and fifteen per cent more apart. Given a point, the result is a list of n points.
+#: ### Parameters
+#: - `v`: a 3D value or a point.
+#: - `n`: how many copies; default 2.
+#: - `by`: the step, a vector; default `(1.15 × width, 0, 0)` for a 3D value and `(1.15, 0, 0)` for a point.
+#: ### Return value
+#: One 3D value holding the copies; or a list of points.
+#: ### Example
+#:     row = array b 5 by (0.6, 0, 0)     # array(b, 5, by=Vec(0.6, 0, 0))
+#: ### See also
+#: copy(3FFCORE), ⊗(3FFCORE), by(3FFCORE)
+
+#: ## sweep
+#: ### Summary
+#: a radius or a flat shape swept along a line or curve: a tube, a rope, a rail
+#: ### Synopsis
+#:     sweep r along path
+#:     sweep (polygon (p, q, r, …)) along path
+#: ### Description
+#: Given a number, `sweep` draws a round tube of that radius along the path. Given a flat 3D value, its vertices (taken about their mean, in world space, and ordered by angle) become the cross-section that is carried along the path. The value to sweep may itself be a call: `sweep disc 0.1 along s` reads `disc 0.1` as one value.
+#: ### Parameters
+#: - `profile`: a radius (a number) or a flat 3D value.
+#: - `along`: a line or curve, or a list of points.
+#: ### Return value
+#: A new 3D value, the swept tube.
+#: ### Errors and messages
+#: - `… is not a line or curve`: the value given to `along` was drawn from no path.
+#: ### Example
+#:     tube = sweep 0.1 along s
+#:     rail = sweep (polygon ((-0.1, -0.05, 0), (0.1, -0.05, 0), (0.1, 0.05, 0), (-0.1, 0.05, 0))) along s
+#: ### See also
+#: copy(3FFCORE), curve(3FFCORE), line(3FFCORE), polygon(3FFCORE), along(3FFCORE)
+
+#: ## smooth
+#: ### Summary
+#: a new value, its surface subdivided and rounded, shaded smooth
+#: ### Synopsis
+#:     smooth v
+#:     smooth v levels n
+#:     smooth v by n
+#: ### Description
+#: `smooth` gives a copy of a 3D value with a subdivision-surface modifier applied: every face is split and the corners are drawn in towards a rounded limit surface, then every face is shaded smooth. The modifier is applied to a temporary copy and the result kept as a new mesh; the temporary copy is removed.
+#: ### Parameters
+#: - `v`: a 3D value.
+#: - `levels`: how many times to subdivide; default 2.
+#: - `by`: another way to give the levels; when given it overrides `levels`.
+#: ### Return value
+#: A new 3D value.
+#: ### Notes
+#: The operation is `smooth` in `ff_form_blender.py`. Until 11 December 2026 an easing curve of the same name was shadowed by it; the easing curve is now `smoothstep`, so the two no longer clash.
+#: ### Example
+#:     c = cube 1;
+#:     smooth c                 # smooth(c): a rounded cube, nearly a ball
+#: ### See also
+#: subdivide(3FFCORE), bevel(3FFCORE), levels(3FFCORE)
+
+#: ## subdivide
+#: ### Summary
+#: a new value with more faces and the same shape
+#: ### Synopsis
+#:     subdivide v
+#:     subdivide v levels n
+#: ### Description
+#: `subdivide` applies a simple subdivision: every face is split into smaller faces that lie on the original ones, so the shape does not change; the mesh becomes finer, ready for later bending or sculpting. The work is done on a temporary copy, as for `smooth`.
+#: ### Parameters
+#: - `v`: a 3D value.
+#: - `levels`: how many times to subdivide; default 1.
+#: - `by`: the levels, another way; overrides `levels`.
+#: ### Return value
+#: A new 3D value.
+#: ### Example
+#:     subdivide c              # subdivide(c): the same cube, each face split in four
+#: ### See also
+#: smooth(3FFCORE), bevel(3FFCORE), levels(3FFCORE)
+
+#: ## bevel
+#: ### Summary
+#: a new value, every edge cut off by a narrow face (rounded with more segments)
+#: ### Synopsis
+#:     bevel v by w
+#:     bevel v by w segments k
+#:     v bevelled by w
+#:     bevel[v, w]
+#: ### Description
+#: `bevel` gives a copy of a 3D value whose edges are each replaced by a narrow face set back `w` metres from the edge; with more than one segment the cut is rounded. Overlapping cuts are clamped, and the face normals are recalculated. The copy is labelled `bevelled …` after the solid's own name, so that a polyhedron keeps a readable history.
+#:
+#: `v bevelled` and `v bevelled by w` are the participle forms (spec 4.21): `(a hexahedron) bevelled by 0.1` becomes `bevel((hexahedron()), by=0.1)`. The spelling with one l is accepted too.
+#: ### Parameters
+#: - `v`: a 3D value.
+#: - `by`: how far back from each edge, in metres; default a tenth of the mean edge length.
+#: - `segments`: the number of faces across the cut; default 1 (flat); above 1 rounds the edge.
+#: ### Return value
+#: A new 3D value.
+#: ### Notes
+#: Until 11 December 2026 `ff_form_blender.py` defined `bevel` twice and the earlier one (a bevel modifier) was lost; it is now `bevel_modifier`, and `bevel` takes `width` as another name for the distance, so `bevel c by 0.1 width 0.2` runs (the width wins). A bare line `c bevelled` is not read; name it (`bc = c bevelled`) or write `bevel c`.
+#: ### Example
+#:     bc = (a hexahedron) bevelled by 0.1
+#:     rounded = bevel (an icosahedron) by 0.08 segments 4
+#: ### See also
+#: truncate(3FFCORE), smooth(3FFCORE), hexahedron(3FFCORE), segments(3FFCORE)
+
+#: ## colour, color
+#: ### Summary
+#: a new value, the same shape in a colour
+#: ### Synopsis
+#:     colour v name
+#:     colour v (r, g, b)
+#:     colour v #rrggbb
+#:     color v name
+#: ### Description
+#: `colour` gives a copy of a 3D value with one new material in the colour, replacing every material it had. The colour may be a name, a vector of three numbers (from 0 to 1, or from 0 to 255 when any exceeds 1), or a hexadecimal code. The names are `red`, `green`, `blue`, `yellow`, `orange`, `purple`, `pink`, `white`, `black`, `grey`, `brown`, `cyan`, `magenta`, `gold`, `silver` and `copper` (and the alias `gray`); each is also a value of its own in the notebook.
+#:
+#: `color` is the same operation under the American spelling.
+#: ### Parameters
+#: - `v`: a 3D value.
+#: - `c`: the colour: a name, `(r, g, b)` or `#rrggbb`.
+#: - `keep`: whether to work on a copy; default true. A notebook cannot set it.
+#: ### Return value
+#: A new 3D value.
+#: ### Errors and messages
+#: - `KeyError`: a colour name that is not in the table.
+#: ### Notes
+#: In a hexadecimal code `#` is not a comment (spec 4.10, rule 4). `colour body skin = photo cheek tone` is a step of the face work, read by its own pattern.
+#: ### Example
+#:     rc = colour c red
+#:     colour (ball 1) (0.2, 0.6, 0.9)
+#:     colour (torus 1) #ff8800          # colour((torus(…)), '#ff8800')
+#: ### See also
+#: material(3FFCORE), opacity(3FFCORE), 🎨(3FFCORE)
+
+#: ## material
+#: ### Summary
+#: a new value, the same shape in a material: metal, gold, glass, rubber …
+#: ### Synopsis
+#:     material v kind
+#:     material v kind colour
+#: ### Description
+#: `material` gives a copy of a 3D value painted with a surface of a kind: `metal`, `gold`, `silver`, `copper`, `glass`, `plastic`, `rubber`, `matte` or `shiny`. Each kind sets how metallic, how rough and how transparent the surface is. The colour is the one given, else the kind's own (gold, silver, copper), else the value's present colour.
+#:
+#: The words `gold`, `silver` and `copper` are colours in the notebook as well as materials; given a colour, `material` finds the material of the same name.
+#: ### Parameters
+#: - `v`: a 3D value.
+#: - `kind`: the material; default `plastic`.
+#: - `colour`: the colour, as for `colour`; default the kind's own or the value's.
+#: - `with_`: the colour, written after `with`; used when no other colour is given.
+#: ### Return value
+#: A new 3D value.
+#: ### Errors and messages
+#: - `KeyError`: a kind that is not in the table.
+#: ### Notes
+#: The colour may be a third word (`material c metal red`) or follow `with`: `material c metal with red` becomes `material(c, metal, with_=red)`, since `with` is a Python word (mended 11 December 2026).
+#: ### Example
+#:     material (ball 1) gold
+#:     material (cube 1.5) glass
+#:     material (cylinder radius 0.5 height 2) rubber
+#: ### See also
+#: colour(3FFCORE), opacity(3FFCORE)
+
+#: ## export
+#: ### Summary
+#: write a 3D value to a file: glb, png or gif, in the notebook's out/ff folder
+#: ### Synopsis
+#:     export v to glb
+#:     export v to png
+#:     export v to gif
+#:     export v to "name.glb"
+#: ### Description
+#: `export` writes a 3D value to a file in the notebook's output folder, named `export-<value>.<kind>`, or `export-<name>` when a file name is given. A glb file holds the mesh and its materials; a png is a still picture made by a small studio render; a gif renders every second frame of a moving value (from frame 1 to its last), 320 pixels square, eight hundredths of a second per frame. A value with no material is given a default one first.
+#: ### Parameters
+#: - `v`: a 3D value.
+#: - `to`: `glb`, `png`, `gif`, or a file name ending in one of them; default `glb`.
+#: ### Return value
+#: The file written, shown as `glb: out/ff/…/export-c.glb`.
+#: ### Errors and messages
+#: - `export takes a 3D value`: `v` was a number, a point or a list.
+#: - `export to glb, png or gif`: another kind of file was asked for.
+#: ### Example
+#:     export c to png
+#:     export spin to gif
+#:     export c to "box.glb"
+#: ### See also
+#: animate(3FFENGINE), to(3FFCORE), show(3FFCORE)
+
+#: ## join
+#: ### Summary
+#: one 3D value made of several: their union
+#: ### Synopsis
+#:     join (a, b)
+#:     join {a, b, c}
+#:     a + b
+#:     a ∪ b
+#:     ∪ {a, b, c}
+#: ### Description
+#: `join` adds its values one after another with `+`. Two 3D values are joined by a Boolean union, made on a copy with the Manifold solver (the Exact solver when a mesh is not closed), so that the result is one closed solid; a 3D value plus a point is that value moved. The values may be given one by one or as one list.
+#:
+#: A list of 3D values is shown as one but cannot be named; join it to name it: `row = join (table … )` (spec 4.10, rule 1).
+#: ### Parameters
+#: - `vs`: the values, one by one or as a single list or vector.
+#: ### Return value
+#: A new 3D value; the parts stay as they were.
+#: ### Example
+#:     c is cube 1.5;
+#:     b is ball 1;
+#:     join (c, b)              # join(c, b), the same as c + b
+#: ### See also
+#: cut(3FFCORE), common(3FFCORE), +(3FFCORE), ∪ list, ∩ list(3FFCORE), smooth(3FFCORE)
+
+#: ## cut
+#: ### Summary
+#: a 3D value with another cut away from it
+#: ### Synopsis
+#:     cut (a, b)
+#:     a - b
+#: ### Description
+#: `cut (a, b)` is `a - b`: a Boolean difference, made on a copy of a with the Manifold solver (Exact when a mesh is not closed), removes the space b fills. A 3D value minus a point is the value moved back by that point. The two values may be given as a pair or as one list of two.
+#: ### Parameters
+#: - `a`: the value to cut, or a pair `(a, b)`.
+#: - `b`: the value cut away.
+#: ### Return value
+#: A new 3D value; a and b are unchanged.
+#: ### Notes
+#: Bracket a value that has keywords: `(torus 1 thickness 0.6) - (cube 3 at (0, -1.5, 0))`; without brackets the rest belongs to the last keyword (spec 4.10, rule 2). `cut head neck at …` is a step of the face work, read by its own pattern.
+#: ### Example
+#:     cut (c, b)               # cut(c, b): the cube with a ball-shaped hollow
+#: ### See also
+#: join(3FFCORE), common(3FFCORE), -(3FFCORE)
+
+#: ## common
+#: ### Summary
+#: what two 3D values share: their intersection
+#: ### Synopsis
+#:     common (a, b)
+#:     a ∩ b
+#: ### Description
+#: `common (a, b)` is `a ∩ b`, which the reader writes as Python `a & b`: a Boolean intersection, made on a copy with the Manifold solver (Exact when a mesh is not closed), keeps the space both values fill. Given one list, it keeps what all its values share.
+#: ### Parameters
+#: - `a`: a 3D value, or a pair `(a, b)`.
+#: - `b`: a 3D value.
+#: ### Return value
+#: A new 3D value.
+#: ### Errors and messages
+#: - `TypeError`: one of the two was not a 3D value (a point has no intersection).
+#: ### Example
+#:     i = c ∩ b
+#:     common (c, b)
+#: ### See also
+#: join(3FFCORE), cut(3FFCORE)
+
+#: ## dual
+#: ### Summary
+#: the dual solid: a corner for each face, a face for each corner
+#: ### Synopsis
+#:     the dual of v
+#:     dual v
+#:     dual[v]
+#: ### Description
+#: `dual` takes the pole of each face's plane with respect to a sphere about the solid's centre: one new corner per face. The convex hull of those corners is the dual, which is then scaled so that its corners lie, on average, as far from the centre as the old ones. The cube and the octahedron are each other's duals, and so are the dodecahedron and the icosahedron; the tetrahedron is its own.
+#: ### Parameters
+#: - `v`: a convex 3D value, usually a polyhedron.
+#: ### Return value
+#: A new 3D value, labelled `dual of …`.
+#: ### Example
+#:     c = a hexahedron;
+#:     dc = the dual of c       # dual(c): an octahedron of the cube's size
+#:     m3 = dual[dodecahedron[1]]
+#: ### See also
+#: truncate(3FFCORE), rectify(3FFCORE), stellate(3FFCORE), polyhedron(3FFCORE)
+
+#: ## truncate
+#: ### Summary
+#: a new solid, each corner cut off a fraction of the way along its edges
+#: ### Synopsis
+#:     v truncated
+#:     truncate v by t
+#:     the truncation of v
+#:     the truncated icosahedron
+#: ### Description
+#: `truncate` places two points on every edge, a fraction t from each end, and takes the convex hull of them all: every corner is cut off by a new face. Left out, t is the cut that leaves every face regular, 1/(2 + 2 cos(π/n)) for the largest faces of n sides (1/3 for triangles, 0.293 for squares, 0.276 for pentagons). At t = 1/2 the two points meet in the middle of the edge, which is `rectify`.
+#:
+#: Named solids are made this way (spec 4.21): `the truncated icosahedron` or `a football` is `truncate(icosahedron())`.
+#: ### Parameters
+#: - `v`: a convex 3D value.
+#: - `by`: the fraction t of each edge, above 0 and at most 1/2; default the regular cut.
+#: ### Return value
+#: A new 3D value, labelled `truncated …` (or `rectified …` at 1/2).
+#: ### Errors and messages
+#: - `truncate … by t: t is a fraction of each edge, above 0 and at most 1/2`: t outside that range.
+#: ### Notes
+#: A bare line `c truncated` is not read; name it: `tc = c truncated`.
+#: ### Example
+#:     tc = c truncated
+#:     table (truncate (an octahedron) by k) for k in {0.15, 0.3, 0.5}
+#:     f = a football
+#: ### See also
+#: rectify(3FFCORE), bevel(3FFCORE), dual(3FFCORE), stellate(3FFCORE)
+
+#: ## rectify
+#: ### Summary
+#: a new solid, each corner cut back to the middle of its edges
+#: ### Synopsis
+#:     v rectified
+#:     rectify v
+#:     the rectification of v
+#: ### Description
+#: `rectify` is `truncate` with t = 1/2: the new corners are the midpoints of the old edges. The cube or the octahedron gives the cuboctahedron; the dodecahedron or the icosahedron gives the icosidodecahedron.
+#: ### Parameters
+#: - `v`: a convex 3D value.
+#: ### Return value
+#: A new 3D value, labelled `rectified …`.
+#: ### Notes
+#: A bare line `c rectified` is not read; name it or write `rectify c`.
+#: ### Example
+#:     rc = c rectified
+#:     co = the cuboctahedron       # rectify(hexahedron())
+#: ### See also
+#: truncate(3FFCORE), dual(3FFCORE)
+
+#: ## stellate
+#: ### Summary
+#: a new solid, each face raised into a pyramid up to where its neighbours' planes meet
+#: ### Synopsis
+#:     v stellated
+#:     stellate v
+#:     the stellation of v
+#:     stellate[v]
+#: ### Description
+#: For each face, `stellate` finds the point on the face's normal, above its centre, where the plane of a neighbouring face crosses it, and raises a pyramid to that apex. Coincident vertices are then merged and the normals recalculated. The octahedron gives the stella octangula; the dodecahedron gives the small stellated dodecahedron.
+#: ### Parameters
+#: - `v`: a 3D value.
+#: ### Return value
+#: A new 3D value, labelled `stellated …`.
+#: ### Errors and messages
+#: - `this solid has no stellation: the planes of neighbouring faces do not meet above its faces`: for the cube and the tetrahedron, among others.
+#: ### Example
+#:     m2 = stellate[octahedron[1]]     # stellate(octahedron(1))
+#:     st = the stella octangula
+#: ### See also
+#: dual(3FFCORE), truncate(3FFCORE), octahedron(3FFCORE)
+
+#: ## opacity
+#: ### Summary
+#: a new value, the same shape, see-through: from 0 (invisible) to 1 (solid)
+#: ### Synopsis
+#:     v with opacity a
+#:     v at 40% opacity
+#:     see-through v
+#:     transparent v
+#:     opacity v a
+#: ### Description
+#: `opacity` gives a copy of a value whose materials are copied and made see-through: the alpha of each is set and the material blends with what lies behind. A value with no material is first painted in its present colour. A number above 1 is read as a percentage. `see-through v` and `transparent v` mean opacity 0.4. A list is treated entry by entry.
+#:
+#: The value is also marked with its opacity, which the notebook's 3D views read; each view's opacity slider then multiplies it (spec 4.29).
+#: ### Parameters
+#: - `v`: a 3D value or a list of them.
+#: - `a`: the opacity, 0 to 1 (or 0 to 100 per cent); default 0.5.
+#: - `keep`: whether to work on a copy; default true.
+#: ### Return value
+#: A new 3D value, or a list.
+#: ### Errors and messages
+#: - `opacity runs from 0 (invisible) to 1 (solid), or 0% to 100%`: a negative value.
+#: ### Example
+#:     shell = (hexahedron 2) with opacity 0.3;
+#:     c at 40% opacity          # opacity(c, 0.4)
+#: ### See also
+#: colour(3FFCORE), material(3FFCORE), 👀(3FFCORE)
+
+#: ## mirror
+#: ### Summary
+#: a value reflected in a plane
+#: ### Synopsis
+#:     mirror v across x
+#:     mirror v across x at a
+#:     mirror v across (a, b, c) at p
+#: ### Description
+#: `mirror` reflects a value in a plane. `across x` is the plane x = 0 (likewise y and z); `across` a vector is the plane with that normal through the origin, or through the point `at`. A number for `at` moves the plane along its normal: `across x at 2` is the plane x = 2.
+#:
+#: A 3D value is copied, its whole transform is written into the mesh, the reflection applied, and the face normals flipped so that the faces still point outwards. A point gives a point; a list is reflected entry by entry.
+#: ### Parameters
+#: - `v`: a 3D value, a point or a list.
+#: - `across`: `x`, `y`, `z` or a normal vector; default `x`.
+#: - `at`: a point on the plane, or a distance along the normal; default the origin.
+#: ### Return value
+#: A new 3D value, point or list.
+#: ### Example
+#:     ml = mirror l across x
+#:     mk = mirror k across (1, 1, 0)
+#:     mirror (1, 2, 3) across z      # (1, 2, -3)
+#: ### See also
+#: shear(3FFCORE), turn(3FFCORE), across(3FFCORE)
+
+#: ## shear
+#: ### Summary
+#: a value sheared: each point moved along one axis in proportion to its height on another
+#: ### Synopsis
+#:     shear v by k along x per z
+#: ### Description
+#: `shear` moves every point along one axis by k times its coordinate on another axis: `shear v by 0.25 along x per z` adds 0.25 z to x. A 3D value is copied and the shear written into its mesh; a point gives a point; a list is sheared entry by entry.
+#: ### Parameters
+#: - `v`: a 3D value, a point or a list.
+#: - `by`: the factor k; default 0.5.
+#: - `along`: the axis points move along; default `x`.
+#: - `per`: the axis whose coordinate sets how far; default `z`.
+#: ### Return value
+#: A new 3D value, point or list.
+#: ### Errors and messages
+#: - `shear: the axis it moves along and the axis it is measured on must differ`: `along` and `per` were the same.
+#: ### Example
+#:     tower = shear (cube (0.6, 0.6, 3)) by 0.25 along x per z     # a leaning tower
+#:     shear (1, 1, 2) by 0.5 along x per z                         # (2, 1, 2)
+#: ### See also
+#: mirror(3FFCORE), scale(3FFCORE), per(3FFCORE), along(3FFCORE)
+
+#: ## volume
+#: ### Summary
+#: the volume a 3D value's closed surface holds, in cubic metres
+#: ### Synopsis
+#:     volume v
+#: ### Description
+#: `volume` measures the mesh in world space (with its place, turn and scale) and gives the absolute value of its signed volume, rounded to six decimals. The surface should be closed; an open one gives a meaningless number.
+#: ### Parameters
+#: - `v`: a 3D value.
+#: ### Return value
+#: A number, in m³.
+#: ### Notes
+#: Checked in forms/measures.ff: `cube 2` gives 8; the dodecahedron with edge 1 gives 7.66312 = (15 + 7√5)/4; `torus 1 0.25` gives 1.2116 against 2π²Rr² = 1.2337, since the mesh is a polygon a little inside the true surface (spec 4.23).
+#: ### Example
+#:     c = cube 2;
+#:     volume c                 # 8
+#: ### See also
+#: area(3FFCORE), centre(3FFCORE), box(3FFCORE)
+
+#: ## area
+#: ### Summary
+#: the area of a 3D value's surface, in square metres
+#: ### Synopsis
+#:     area v
+#: ### Description
+#: `area` adds the areas of every face of the mesh in world space and rounds the sum to six decimals.
+#: ### Parameters
+#: - `v`: a 3D value.
+#: ### Return value
+#: A number, in m².
+#: ### Example
+#:     area (cube 2)            # 24
+#: ### See also
+#: volume(3FFCORE), centre(3FFCORE), box(3FFCORE)
+
+#: ## centre, center
+#: ### Summary
+#: the centre of a 3D value's volume, as a point
+#: ### Synopsis
+#:     centre v
+#:     center v
+#: ### Description
+#: `centre` triangulates the mesh in world space and adds the centroids of the tetrahedra each triangle makes with the origin, weighted by their signed volumes: the centre of mass of a uniform solid. A surface that holds no volume gives the origin. The coordinates are rounded to six decimals. `center` is the same function under the American spelling.
+#: ### Parameters
+#: - `v`: a 3D value with a closed surface.
+#: ### Return value
+#: A point.
+#: ### Example
+#:     centre (cube 2)              # (0, 0, 0)
+#:     centre (cube 1 at (1, 0, 0)) # (1, 0, 0)
+#: ### See also
+#: volume(3FFCORE), box(3FFCORE), area(3FFCORE)
+
+#: ## box
+#: ### Summary
+#: a 3D value's bounding box: its smallest and largest corners, as two points
+#: ### Synopsis
+#:     box v
+#: ### Description
+#: `box` reads every vertex in world space and gives the list of two points: the least x, y and z, and the greatest. Lists count from 1, so `(box v)[2][3]` is the top of the box.
+#: ### Parameters
+#: - `v`: a 3D value.
+#: ### Return value
+#: A list of two points, rounded to six decimals.
+#: ### Example
+#:     box (cube 2)                               # {(-1, -1, -1), (1, 1, 1)}
+#:     size(v, k) = (box v)[2][k] - (box v)[1][k];
+#: ### See also
+#: volume(3FFCORE), centre(3FFCORE)
+
+#: ## node_count
+#: ### Summary
+#: the number of nodes of a graph
+#: ### Synopsis
+#:     the number of nodes in g
+#:     the number of vertices of g
+#:     node_count g
+#: ### Description
+#: Gives the number of nodes the graph was made with, read from the marks the graph carries. Any 3D value made by a graph word (`graph`, `complete graph`, `the graph of` a solid, `the face points of` a photo, a net …) is a graph.
+#: ### Parameters
+#: - `g`: a graph.
+#: ### Return value
+#: A whole number.
+#: ### Errors and messages
+#: - `this is not a graph: make one with graph, complete graph, cycle graph … or the graph of a solid`: g was another kind of value.
+#: ### Example
+#:     the number of nodes in g          # node_count(g)
+#: ### See also
+#: edge_count(3FFCORE), degrees(3FFCORE), graph(3FFCORE)
+
+#: ## edge_count
+#: ### Summary
+#: the number of edges of a graph
+#: ### Synopsis
+#:     the number of edges of g
+#:     the number of edges in g
+#:     edge_count g
+#: ### Description
+#: Counts the edges of the graph; an edge from a node to itself is not counted.
+#: ### Parameters
+#: - `g`: a graph.
+#: ### Return value
+#: A whole number.
+#: ### Errors and messages
+#: - `this is not a graph: …`: as for `node_count`.
+#: ### Example
+#:     table edge_count(complete_graph(n)) for n in 2..8      # {1, 3, 6, 10, 15, 21, 28}
+#: ### See also
+#: node_count(3FFCORE), degrees(3FFCORE), complete_graph(3FFCORE)
+
+#: ## degrees
+#: ### Summary
+#: how many edges meet at each node of a graph, node 1 first
+#: ### Synopsis
+#:     the degrees of g
+#:     the degree of the nodes of g
+#:     degrees g
+#: ### Description
+#: Gives a list with one entry per node: the k-th entry is the number of edges at node k.
+#: ### Parameters
+#: - `g`: a graph.
+#: ### Return value
+#: A list of whole numbers.
+#: ### Errors and messages
+#: - `this is not a graph: …`: as for `node_count`.
+#: ### Example
+#:     the degrees of g
+#:     max(the degrees of f)
+#: ### See also
+#: poles(3FFCORE), node_count(3FFCORE), edge_count(3FFCORE)
+
+#: ## shortest_path
+#: ### Summary
+#: the nodes on a shortest way from one node of a graph to another
+#: ### Synopsis
+#:     the shortest path in g from a to b
+#:     shortest_path (g, a, b)
+#: ### Description
+#: A breadth-first search from node a gives, for every node it reaches, the node it was reached from; walking back from b gives a path with the fewest edges. Nodes are numbered from 1.
+#: ### Parameters
+#: - `g`: a graph.
+#: - `a`: the first node.
+#: - `b`: the last node.
+#: ### Return value
+#: A list of node numbers, from a to b.
+#: ### Errors and messages
+#: - `the nodes are numbered 1 to n`: a or b out of range.
+#: - `there is no path from node a to node b`: the two lie in different parts of the graph.
+#: ### Example
+#:     the shortest path in g from 1 to 7     # shortest_path(g, 1, 7)
+#: ### See also
+#: distance(3FFCORE), route(3FFCORE), highlight_path(3FFCORE), connected(3FFCORE)
+
+#: ## distance
+#: ### Summary
+#: the number of edges on a shortest way between two nodes of a graph
+#: ### Synopsis
+#:     the distance in g from a to b
+#: ### Description
+#: The length of `shortest_path` less one: the number of edges, not a length in metres.
+#: ### Parameters
+#: - `g`: a graph.
+#: - `a`, `b`: the two nodes.
+#: ### Return value
+#: A whole number.
+#: ### Errors and messages
+#: As for `shortest_path`.
+#: ### Example
+#:     the distance in f from 153 to 11       # across the face, chin to forehead
+#: ### See also
+#: shortest_path(3FFCORE), route(3FFCORE)
+
+#: ## route
+#: ### Summary
+#: the graph with a shortest way between two nodes drawn over it in red
+#: ### Synopsis
+#:     the route in g from a to b
+#:     g with the route from a to b
+#:     g with the shortest route from a to b
+#: ### Description
+#: `route` finds `shortest_path` and draws it as a red tube through the nodes, its radius six hundredths of the mean edge length (never thinner than a line), joined with the graph into one new value. When a and b are the same node the result is a plain copy of the graph.
+#: ### Parameters
+#: - `g`: a graph.
+#: - `a`, `b`: the two nodes.
+#: ### Return value
+#: A new 3D value.
+#: ### Errors and messages
+#: As for `shortest_path`.
+#: ### Notes
+#: The form `g with the route from a to b` is read only when named (`r = g with the route from 1 to 7`); the result is no longer marked as a graph. `highlight the path` keeps the graph and also marks the nodes.
+#: ### Example
+#:     the route in q4 from 1 to 16
+#: ### See also
+#: highlight_path(3FFCORE), shortest_path(3FFCORE), distance(3FFCORE)
+
+#: ## connected
+#: ### Summary
+#: whether every node of a graph can be reached from every other
+#: ### Synopsis
+#:     connected g
+#:     g connected
+#:     is g connected?
+#: ### Description
+#: A breadth-first search from node 1; the graph is connected when it reaches every node.
+#: ### Parameters
+#: - `g`: a graph.
+#: ### Return value
+#: True or False.
+#: ### Notes
+#: As a line of its own only `connected g` is read; the question form `is g connected?` is understood when named (`ok = is g connected?`).
+#: ### Example
+#:     connected (the Petersen graph)      # True
+#: ### See also
+#: shortest_path(3FFCORE), degrees(3FFCORE)
+
+#: ## net_edges
+#: ### Summary
+#: every edge of a net, as (from, to, weight)
+#: ### Synopsis
+#:     the edges of g
+#:     the weights of g
+#: ### Description
+#: Reads the edges stored on a net and gives each as a triple, the weight rounded to four decimals.
+#: ### Parameters
+#: - `g`: a net (`the net with edges …`, `the cart-pole net`, or a net trained here).
+#: ### Return value
+#: A list of triples (from, to, weight).
+#: ### Errors and messages
+#: - `this is not a net: make one with  the net with edges {(1, 3, 0.5), …}  or  the cart-pole net`.
+#: ### Example
+#:     the edges of cp // ⊞            # all 40 edges, as rows
+#: ### See also
+#: net_biases(3FFCORE), net_weight(3FFCORE), net_matrix(3FFCORE), net(3FFCORE)
+
+#: ## net_biases
+#: ### Summary
+#: every node's bias in a net, as (node, bias); the inputs have none
+#: ### Synopsis
+#:     the biases of g
+#: ### Description
+#: Gives the bias of every node that has an edge coming in, rounded to four decimals. The input nodes are left out.
+#: ### Parameters
+#: - `g`: a net.
+#: ### Return value
+#: A list of pairs (node, bias).
+#: ### Errors and messages
+#: - `this is not a net: …`: as for `net_edges`.
+#: ### Example
+#:     the biases of cp // ⊞
+#: ### See also
+#: net_edges(3FFCORE), net_bias_vector(3FFCORE)
+
+#: ## net_weight
+#: ### Summary
+#: the weight on the edge from one node of a net to another
+#: ### Synopsis
+#:     the weight in g from a to b
+#: ### Description
+#: Looks up the edge (a, b) and gives its weight in full.
+#: ### Parameters
+#: - `g`: a net.
+#: - `a`, `b`: the two nodes.
+#: ### Return value
+#: A number.
+#: ### Errors and messages
+#: - `there is no edge from node a to node b`.
+#: ### Example
+#:     the weight in cp from 3 to 9
+#: ### See also
+#: net_edges(3FFCORE), net_matrix(3FFCORE)
+
+#: ## net_values
+#: ### Summary
+#: every node's value in a net for an input, node 1 first
+#: ### Synopsis
+#:     the values of g at x
+#:     the value of g at x
+#: ### Description
+#: Runs the net forwards. Each input is multiplied by the net's input scale; every other node, in order of its layer, adds its bias to the weighted values coming in; the output nodes keep that sum, every hidden node squashes it with the logistic function 1/(1 + e^-z).
+#: ### Parameters
+#: - `g`: a net.
+#: - `x`: the input: a vector or list, one number per input node (a single number for one input).
+#: ### Return value
+#: A list of every node's value, rounded to six decimals.
+#: ### Errors and messages
+#: - `this net takes n inputs, not m`.
+#: ### Example
+#:     the values of tiny at (1, 0) // ⊞
+#: ### See also
+#: net_output(3FFCORE), net_matrix(3FFCORE)
+
+#: ## net_output
+#: ### Summary
+#: a net's output for an input
+#: ### Synopsis
+#:     the output of g at x
+#:     the output of g for x
+#: ### Description
+#: The values of the output nodes, from `net_values`.
+#: ### Parameters
+#: - `g`: a net.
+#: - `x`: the input, as for `net_values`.
+#: ### Return value
+#: One number, or a list when the net has several outputs.
+#: ### Errors and messages
+#: As for `net_values`.
+#: ### Example
+#:     the output of cp at (0, 0, 0.3, 0)       # the push for a stick leaning 0.3 rad
+#: ### See also
+#: net_values(3FFCORE), train_net(3FFCORE)
+
+#: ## save_net
+#: ### Summary
+#: write a net to a JSON file in the cart-pole layout, for the live window
+#: ### Synopsis
+#:     save_net (g, "path")
+#:     save_net g "path"
+#: ### Description
+#: Writes the net as layers of matrices, the layout of the cart-pole net file: for each layer its rows, columns, weights (row by row, one row per node of the next layer), biases and a mask of the edges that exist. A relative path is taken from the lab folder; folders are made as needed.
+#: ### Parameters
+#: - `g`: a net whose every edge goes from one layer to the next.
+#: - `path`: the file to write.
+#: ### Return value
+#: The path written, relative to the lab folder when it lies inside it.
+#: ### Errors and messages
+#: - `edge (a, b) skips a layer: the file layout needs every edge from one layer to the next`.
+#: ### Notes
+#: There is no English form; the function word is written as it stands. `train_net` uses it to hand the net to the trainer.
+#: ### Example
+#:     save_net (hand, "data/hand.json")
+#: ### See also
+#: train_net(3FFCORE), net(3FFCORE), Net.load(3FFENGINE)
+
+#: ## train_net
+#: ### Summary
+#: a net trained on the cart-pole, outside the 3D runtime: a new net
+#: ### Synopsis
+#:     g trained on the cart-pole
+#:     g trained from scratch on the cart-pole
+#:     g trained on the cart-pole, n rounds, rate r
+#: ### Description
+#: Saves the net to a temporary folder and runs the trainer, `train/ff_train_cartpole.py`, in the desktop's own Python (the one named by `CCN_TRAIN_PYTHON`) with the number of rounds and the learning rate. The net learns to copy the balancing rule. Only its own edges are trained: an edge it does not have stays 0. Starting from its own weights, or from random ones (`from scratch`). The result is a new net; g is kept. What the trainer printed is stored on the new net, for `training_of`.
+#: ### Parameters
+#: - `g`: a net.
+#: - `rounds`: training rounds; default 4000.
+#: - `rate`: the learning rate; default 0.5.
+#: - `fresh`: start from random weights; default false (true with `from scratch`).
+#: ### Return value
+#: A new net.
+#: ### Errors and messages
+#: - `the training stopped: …`: the trainer failed; its last error line follows.
+#: ### Notes
+#: The run may take up to an hour before it is stopped. Use it in a named sentence: `hand2 = hand trained on the cart-pole`.
+#: ### Example
+#:     hand2 = hand trained on the cart-pole       # train_net(hand, 4000, 0.5, False)
+#:     cp2 = cp trained from scratch on the cart-pole
+#: ### See also
+#: training_of(3FFCORE), save_net(3FFCORE), cartpole_net(3FFCORE), live(3FFCORE)
+
+#: ## training_of
+#: ### Summary
+#: what the training of a net printed: the loss each round, and whether the stick stays up
+#: ### Synopsis
+#:     the training of g
+#:     the training report of g
+#: ### Description
+#: Gives the trainer's report stored on a net made by `train_net`, line by line, without the line that says where the file was saved.
+#: ### Parameters
+#: - `g`: a net trained in this notebook.
+#: ### Return value
+#: Text.
+#: ### Errors and messages
+#: - `this net was not trained here: make one with  <net> trained on the cart-pole`.
+#: ### Example
+#:     the training of hand2
+#: ### See also
+#: train_net(3FFCORE)
+
+#: ## net_matrix
+#: ### Summary
+#: the weights from layer k to layer k + 1 of a net, as a matrix
+#: ### Synopsis
+#:     the weight matrix k of g
+#: ### Description
+#: Gives the matrix W of layer k + 1 = σ(W · layer k + b): one row for each node of layer k + 1, one column for each node of layer k, a missing edge as 0, rounded to four decimals. Layers count from 1, the inputs.
+#: ### Parameters
+#: - `g`: a net.
+#: - `k`: the layer the weights leave.
+#: ### Return value
+#: A list of rows; show it with `// ⊞`.
+#: ### Errors and messages
+#: - `this net has layers 1 to L: the weight matrices are 1 to L-1`.
+#: ### Example
+#:     W1 = the weight matrix 1 of cp;
+#:     W1 // ⊞
+#: ### See also
+#: net_bias_vector(3FFCORE), matrix_form(3FFCORE), net_edges(3FFCORE)
+
+#: ## net_bias_vector
+#: ### Summary
+#: the biases of layer k + 1 of a net, as a column
+#: ### Synopsis
+#:     the bias vector k of g
+#: ### Description
+#: Gives the b of layer k + 1 = σ(W · layer k + b): one bias per node of layer k + 1, rounded to four decimals.
+#: ### Parameters
+#: - `g`: a net.
+#: - `k`: the layer before.
+#: ### Return value
+#: A list of numbers.
+#: ### Errors and messages
+#: - `this net has layers 1 to L: the bias vectors are 1 to L-1`.
+#: ### Example
+#:     the bias vector 1 of cp // ⊞
+#: ### See also
+#: net_matrix(3FFCORE), net_biases(3FFCORE)
+
+#: ## matrix_form
+#: ### Summary
+#: a value shown as rows and columns
+#: ### Synopsis
+#:     x // ⊞
+#:     x // matrix form
+#:     x // matrix
+#:     x // table form
+#:     x // ▦
+#:     m = x in matrix form
+#: ### Description
+#: Wraps a value so that the editor draws it as a matrix in brackets. A list of lists (or of vectors) gives one row each; a flat list is a column; a vector is a column too, its entries taken through `forget` with the reason `⊞`, so that the log shows it; anything else is a one-by-one matrix.
+#: ### Parameters
+#: - `x`: a list, a list of rows, a vector or a single value.
+#: ### Return value
+#: The value in matrix form, written out as `matrix: [[…], …]`.
+#: ### Notes
+#: `x as a matrix` and `x in matrix form` are accepted by the expression reader, but at the start of a line `W1 as a matrix` is read as naming W1 (the value `a matrix`), and a bare `W1 in matrix form` is not read. Prefer `// ⊞`.
+#: ### Example
+#:     {{1, 2}, {3, 4}} // ⊞
+#:     the edges of hand // ⊞
+#: ### See also
+#: net_matrix(3FFCORE), forget(3FFCORE), forgetful map(3FFCORE)
+
+#: ## highlight
+#: ### Summary
+#: a graph with the vertices asked about drawn as bright yellow balls
+#: ### Synopsis
+#:     highlight the vertices 1, 5, 9 of g
+#:     highlight vertex 5 of g
+#:     highlight the nodes {1, 2} in g
+#: ### Description
+#: Gives a copy of the graph joined with a bright yellow ball at each vertex named; the rest is as it was. The balls are sized from the mean edge length, smaller beside flat lines. The result is still the same graph: it keeps the graph's marks and remembers the highlighted vertices, so `with_lines` and later highlights keep them.
+#: ### Parameters
+#: - `g`: a graph.
+#: - `nodes`: the vertices, numbered from 1; a list, a vector (taken through `forget`, logged) or numbers one by one.
+#: ### Return value
+#: A new 3D value, still a graph.
+#: ### Errors and messages
+#: - `say which vertices to highlight, for example: highlight the vertices 1, 5, 9 of g`.
+#: - `the vertices are numbered 1 to n, and k is not one of them`.
+#: ### Notes
+#: The yellow is the owner's choice of 11 December 2026.
+#: ### Example
+#:     b = ball 1;
+#:     bg = the graph of b
+#:     hv = highlight the vertices 50, 150, 250 of bg     # highlight(bg, [50, 150, 250])
+#: ### See also
+#: highlight_poles(3FFCORE), highlight_path(3FFCORE), highlight_part(3FFCORE), with_lines(3FFCORE)
+
+#: ## poles
+#: ### Summary
+#: the vertices of a graph where 3, or 5 or more, edges meet
+#: ### Synopsis
+#:     the poles of g
+#: ### Description
+#: In a mesh made of quadrilaterals an ordinary vertex has four edges; the poles are the others, with three or with five or more. They are where the flow of the faces turns, and matter in modelling.
+#: ### Parameters
+#: - `g`: a graph.
+#: ### Return value
+#: A list of vertex numbers, from 1.
+#: ### Example
+#:     the poles of bg
+#: ### See also
+#: highlight_poles(3FFCORE), degrees(3FFCORE)
+
+#: ## highlight_poles
+#: ### Summary
+#: a graph with its poles drawn in bright yellow
+#: ### Synopsis
+#:     highlight the poles of g
+#: ### Description
+#: `highlight` applied to `poles`: every vertex where 3, or 5 or more, edges meet.
+#: ### Parameters
+#: - `g`: a graph.
+#: ### Return value
+#: A new 3D value, still a graph.
+#: ### Example
+#:     hp = highlight the poles of bg
+#: ### See also
+#: poles(3FFCORE), highlight(3FFCORE)
+
+#: ## highlight_path
+#: ### Summary
+#: a graph with a shortest path drawn on it: its vertices yellow, its edges red
+#: ### Synopsis
+#:     highlight the path from a to b in g
+#:     highlight the shortest route from a to b in g
+#:     highlight the way from a to b in g
+#: ### Description
+#: Finds `shortest_path` and draws its vertices as yellow balls and its edges as a red tube, thinner over thin or flat lines. Unlike `route`, the result is still the graph, and remembers both the vertices and the path.
+#: ### Parameters
+#: - `g`: a graph.
+#: - `a`, `b`: the two vertices.
+#: ### Return value
+#: A new 3D value, still a graph.
+#: ### Errors and messages
+#: As for `shortest_path`.
+#: ### Example
+#:     hr = highlight the path from 1 to 16 in bg
+#:     across = highlight the path from 153 to 11 in f with thin lines
+#: ### See also
+#: route(3FFCORE), shortest_path(3FFCORE), highlight(3FFCORE)
+
+#: ## with_lines
+#: ### Summary
+#: the same graph, its edges drawn as flat lines or as thin, regular or thick tubes
+#: ### Synopsis
+#:     g with flat lines
+#:     g with thin lines
+#:     g with regular lines
+#:     g with normal lines
+#:     g with thick lines
+#: ### Description
+#: Draws the graph again with the same nodes, edges and place, its edges in the style asked for: flat lines, or tubes a third of, equal to, or twice the regular width. `edges` may stand for `lines`, and `normal` for `regular`. Highlights, a highlighted path and a face's parts are carried over.
+#: ### Parameters
+#: - `g`: a graph.
+#: - `style`: `flat`, `thin`, `regular` or `thick`.
+#: ### Return value
+#: A new 3D value, still a graph.
+#: ### Errors and messages
+#: - `lines can be flat, thin, regular or thick`.
+#: ### Example
+#:     tg = the graph of b with thin lines
+#:     k5 with thick lines
+#: ### See also
+#: highlight(3FFCORE), graph(3FFCORE)
+
+#: ## face_points
+#: ### Summary
+#: the 478 points of a face in a photo, as a mesh graph in metres
+#: ### Synopsis
+#:     the face points of photo
+#:     the face points of "file.png"
+#:     the face points of photo at (x, y, z)
+#: ### Description
+#: Reads the face in a picture with a face-landmark library, run in a separate desktop Python (named by `CCN_FACE_PYTHON`), never inside the 3D runtime. The 478 points, joined by the face's own triangles, become a graph scaled so that the irises are 62 mm apart: x to the person's left (on the picture's right), z up, y away from the viewer. The nodes are not drawn as balls. The reading is kept in the notebook's output folder (`faces/`) and reused until the picture changes. The named parts of the face and its expression scores are stored on the graph.
+#: ### Parameters
+#: - `name`: a picture named in the notebook (`photo = photo.png`) or a file path.
+#: - `at`: where to place the graph; default the origin.
+#: ### Return value
+#: A new 3D value, a graph.
+#: ### Errors and messages
+#: - `… is neither a picture named in this notebook nor a file`.
+#: - `the face points could not be read: …`: the library failed; its last message follows.
+#: ### Example
+#:     photo = photo.png
+#:     f = the face points of photo
+#:     the number of nodes in f          # 478
+#: ### See also
+#: face_part(3FFCORE), highlight_part(3FFCORE), expressions(3FFCORE)
+
+#: ## expressions
+#: ### Summary
+#: the expression scores read on the face of a photo, strongest first
+#: ### Synopsis
+#:     the expressions of photo
+#:     all the expressions of photo
+#: ### Description
+#: Gives the scores, from 0 to 1, that the face reading assigns to each expression (a smile, a blink, a raised brow …), rounded to two decimals and ordered strongest first. Only those of 0.05 or more are given, unless `all` is written.
+#: ### Parameters
+#: - `name`: a picture named in the notebook, or a file.
+#: - `every`: give every score; default false (true with `all`).
+#: ### Return value
+#: A table of names and scores.
+#: ### Errors and messages
+#: As for `face_points`.
+#: ### Example
+#:     the expressions of photo
+#:     all the expressions of photo
+#: ### See also
+#: face_points(3FFCORE)
+
+#: ## face_part
+#: ### Summary
+#: the point numbers of a named part of a face graph
+#: ### Synopsis
+#:     the lips of f
+#:     the eyes of f
+#:     the left eye of f
+#: ### Description
+#: Gives the numbers of the points of one part of a face made by `face_points`: `lips`, `left eye`, `right eye`, `left brow`, `right brow`, `left iris`, `right iris`, `nose` or `outline`, and the pairs `eyes`, `brows` and `irises`. `mouth` means the lips, `eyebrow` a brow and `pupil` an iris. Left and right are the person's own.
+#: ### Parameters
+#: - `g`: a face graph.
+#: - `part`: the part's name.
+#: ### Return value
+#: A sorted list of point numbers.
+#: ### Errors and messages
+#: - `this is not a face: make one with  f = the face points of photo`.
+#: - `a face's parts are: lips, left eye, right eye, left brow, right brow, left iris, right iris, nose, outline, eyes, brows and irises`.
+#: ### Example
+#:     the lips of f
+#: ### See also
+#: highlight_part(3FFCORE), face_points(3FFCORE)
+
+#: ## highlight_part
+#: ### Summary
+#: a face graph with one named part in bright yellow
+#: ### Synopsis
+#:     highlight the lips of f
+#:     highlight the eyes of f
+#:     highlight the left iris of f
+#: ### Description
+#: `highlight` applied to the points of `face_part`. The result is still the face: it keeps the face's parts and expressions.
+#: ### Parameters
+#: - `g`: a face graph.
+#: - `part`: the part's name, as for `face_part`.
+#: ### Return value
+#: A new 3D value, a face graph.
+#: ### Errors and messages
+#: As for `face_part`.
+#: ### Example
+#:     lips = highlight the lips of f
+#:     outline = highlight the outline of f with thin lines
+#: ### See also
+#: face_part(3FFCORE), highlight(3FFCORE), with_lines(3FFCORE)
+
+#: ## range
+#: ### Summary
+#: the list of numbers from a to b in steps; range n is {1, …, n}
+#: ### Synopsis
+#:     range n
+#:     range (a, b)
+#:     range (a, b, step)
+#:     a..b
+#: ### Description
+#: Lists count from 1 in Free Form, and a range includes both ends: `range 5` is {1, 2, 3, 4, 5}, `range (2, 8)` is {2, …, 8}, and `1..10` is written for `range (1, 10)`. A step may be a fraction or negative. A whole-valued entry is given as a whole number.
+#: ### Parameters
+#: - `a`: the first number, or the last when it is the only one (then the first is 1).
+#: - `b`: the last number.
+#: - `step`: the step; default 1.
+#: ### Return value
+#: A list.
+#: ### Notes
+#: In the notebook `range` is the function `rng` of the 3D runtime layer, not Python's own. The ends are compared with a tolerance of 10^-9, so fractional steps reach the end. A step of 0 is not checked.
+#: ### Example
+#:     range 5                  # {1, 2, 3, 4, 5}
+#:     range (0, 1, 0.25)       # {0, 0.25, 0.5, 0.75, 1}
+#: ### See also
+#: sum(3FFCORE), length(3FFCORE), map(3FFCORE)
+
+#: ## sum
+#: ### Summary
+#: the sum of the entries of a list
+#: ### Synopsis
+#:     sum xs
+#:     sum (a, b, c)
+#:     sum {a, b, c}
+#: ### Description
+#: Adds the entries with `+`, the first to the second and so on, so that it works for numbers, for points (a point) and for 3D values (they are joined). Given several values, it adds them; given a vector, it first takes its entries through `forget`, which writes `· forget [sum]: …` to the log.
+#:
+#: The sentence `sum k for k from 1 to n` is read differently; see sum … for(3FFCORE).
+#: ### Parameters
+#: - `xs`: a list, a vector, or the values one by one.
+#: ### Return value
+#: The sum: a number, a point or a 3D value.
+#: ### Errors and messages
+#: - `IndexError`: the list was empty.
+#: ### Example
+#:     xs = {3, 1, 4, 1, 5}
+#:     sum xs                   # 14
+#: ### See also
+#: prod(3FFCORE), partial_sums(3FFCORE), sum … for(3FFCORE), forget(3FFCORE)
+
+#: ## length
+#: ### Summary
+#: the number of entries of a list or vector
+#: ### Synopsis
+#:     length xs
+#: ### Description
+#: Python's `len`: the number of entries of a list, a vector or a point, or the number of letters of a text. A vector is counted as it is, without being forgotten.
+#: ### Parameters
+#: - `xs`: a list, a vector or a text.
+#: ### Return value
+#: A whole number.
+#: ### Example
+#:     length {3, 1, 4, 1, 5}       # 5
+#: ### See also
+#: count(3FFCORE), first(3FFCORE)
+
+#: ## max
+#: ### Summary
+#: the largest entry of a list, or the largest of several numbers
+#: ### Synopsis
+#:     max xs
+#:     max (a, b, c)
+#: ### Description
+#: Python's own `max`: given one list or vector, its largest entry; given several values, the largest of them.
+#: ### Parameters
+#: - `xs`: a list or vector, or the values one by one.
+#: ### Return value
+#: The largest value.
+#: ### Errors and messages
+#: - `ValueError`: the list was empty.
+#: ### Example
+#:     max {3, 1, 4, 1, 5}          # 5
+#:     max(the degrees of f)
+#: ### See also
+#: min(3FFCORE), sort(3FFCORE)
+
+#: ## min
+#: ### Summary
+#: the smallest entry of a list, or the smallest of several numbers
+#: ### Synopsis
+#:     min xs
+#:     min (a, b, c)
+#: ### Description
+#: Python's own `min`: given one list or vector, its smallest entry; given several values, the smallest of them.
+#: ### Parameters
+#: - `xs`: a list or vector, or the values one by one.
+#: ### Return value
+#: The smallest value.
+#: ### Errors and messages
+#: - `ValueError`: the list was empty.
+#: ### Example
+#:     min {3, 1, 4, 1, 5}          # 1
+#: ### See also
+#: max(3FFCORE), sort(3FFCORE)
+
+#: ## first
+#: ### Summary
+#: the first entry of a list
+#: ### Synopsis
+#:     first xs
+#: ### Description
+#: Gives the first entry, the same as `xs[1]`. A vector is first taken through `forget`, which logs `· forget [first]: …`; several values given one by one are read as a list.
+#: ### Parameters
+#: - `xs`: a list or vector.
+#: ### Return value
+#: The first entry.
+#: ### Errors and messages
+#: - `IndexError`: the list was empty.
+#: ### Example
+#:     first {3, 1, 4}              # 3
+#: ### See also
+#: last(3FFCORE), forget(3FFCORE)
+
+#: ## last
+#: ### Summary
+#: the last entry of a list
+#: ### Synopsis
+#:     last xs
+#: ### Description
+#: Gives the last entry. A vector is first taken through `forget`, which logs `· forget [last]: …`.
+#: ### Parameters
+#: - `xs`: a list or vector.
+#: ### Return value
+#: The last entry.
+#: ### Errors and messages
+#: - `IndexError`: the list was empty.
+#: ### Example
+#:     last {3, 1, 4}               # 4
+#: ### See also
+#: first(3FFCORE), reverse(3FFCORE)
+
+#: ## map
+#: ### Summary
+#: a function applied to every entry of a list
+#: ### Synopsis
+#:     map f over xs
+#:     map f on xs
+#:     map (f, xs)
+#: ### Description
+#: Gives the list of `f(x)` for each entry x, in order. The function may be one the notebook defined or one without a name, `x -> body`. A vector's entries are used directly; the answer is a list.
+#: ### Parameters
+#: - `f`: a function.
+#: - `xs`: a list or vector.
+#: ### Return value
+#: A list.
+#: ### Example
+#:     f(x) = x^2;
+#:     map f over {1, 2, 3}         # {1, 4, 9}
+#:     map (x -> 2 x) on {1, 2}     # {2, 4}
+#: ### See also
+#: f(x) =(3FFCORE), ↦(3FFCORE), iterate(3FFCORE)
+
+#: ## reverse
+#: ### Summary
+#: a list in the opposite order
+#: ### Synopsis
+#:     reverse xs
+#: ### Description
+#: Gives a new list, last entry first. A vector is first taken through `forget`, which logs `· forget [reverse]: …`, so the answer is a list.
+#: ### Parameters
+#: - `xs`: a list or vector, or the values one by one.
+#: ### Return value
+#: A list.
+#: ### Example
+#:     reverse {1, 2, 3}            # {3, 2, 1}
+#: ### See also
+#: sort(3FFCORE), forget(3FFCORE)
+
+#: ## sort
+#: ### Summary
+#: a list in increasing order
+#: ### Synopsis
+#:     sort xs
+#:     sort (a, b, c)
+#: ### Description
+#: Gives a new list with the entries from smallest to largest. A single vector is first taken through `forget`, which logs `· forget [sort]: …`; several values given one by one are sorted as a list.
+#: ### Parameters
+#: - `xs`: a list or vector, or the values one by one.
+#: ### Return value
+#: A list.
+#: ### Errors and messages
+#: - `TypeError`: entries that cannot be compared, such as numbers and texts together.
+#: ### Example
+#:     sort {3, 1, 4, 1, 5}         # {1, 1, 3, 4, 5}
+#: ### See also
+#: reverse(3FFCORE), max(3FFCORE), forget(3FFCORE)
+
+#: ## count
+#: ### Summary
+#: the number of entries of a list, or how often one value occurs in it
+#: ### Synopsis
+#:     count xs
+#:     count (xs, x)
+#: ### Description
+#: With one argument, the number of entries; with two, how many entries equal x.
+#: ### Parameters
+#: - `xs`: a list or vector.
+#: - `x`: the value to count; default none, count every entry.
+#: ### Return value
+#: A whole number.
+#: ### Example
+#:     count ({3, 1, 4, 1, 5}, 1)   # 2
+#: ### See also
+#: length(3FFCORE)
+
+#: ## flatten
+#: ### Summary
+#: a list of lists as one list, to any depth
+#: ### Synopsis
+#:     flatten xs
+#: ### Description
+#: Every entry that is itself a list is replaced by its own entries, flattened in turn. Vectors and points inside are kept whole. The notebooks use it to build recursive shapes, a list of 3D values from lists of lists.
+#: ### Parameters
+#: - `xs`: a list.
+#: ### Return value
+#: A list.
+#: ### Example
+#:     flatten {{1, 2}, {3, {4}}}   # {1, 2, 3, 4}
+#: ### See also
+#: map(3FFCORE), join(3FFCORE)
+
+#: ## gcd
+#: ### Summary
+#: the greatest common divisor of whole numbers
+#: ### Synopsis
+#:     gcd (a, b)
+#:     gcd (a, b, c)
+#: ### Description
+#: Python's `math.gcd`: the largest whole number that divides each.
+#: ### Parameters
+#: - `a`, `b`, …: whole numbers.
+#: ### Return value
+#: A whole number; 0 when all are 0.
+#: ### Errors and messages
+#: - `TypeError`: a number that is not whole.
+#: ### Example
+#:     gcd (12, 18)                 # 6
+#: ### See also
+#: prod(3FFCORE), factorial(3FFCORE)
+
+#: ## prod, product
+#: ### Summary
+#: the product of the entries of a list
+#: ### Synopsis
+#:     prod xs
+#:     product xs
+#: ### Description
+#: Multiplies the entries of a list together, with Python's `math.prod`; an empty list gives 1. `prod` is `math.prod` itself and `product` a one-argument function around it, so for a single list the two agree.
+#:
+#: The sentence `product k for k from 1 to n` is read differently; see sum … for(3FFCORE).
+#: ### Parameters
+#: - `xs`: a list or vector of numbers.
+#: ### Return value
+#: A number.
+#: ### Example
+#:     product {1, 2, 3, 4}         # 24
+#: ### See also
+#: sum(3FFCORE), partial_products(3FFCORE), factorial(3FFCORE)
+
+#: ## partial_sums
+#: ### Summary
+#: the running totals of a list: the first entry, the first two added, and so on
+#: ### Synopsis
+#:     partial sums of xs
+#:     the partial sums of xs
+#:     running sums of xs
+#:     partial_sums xs
+#: ### Description
+#: Gives a list as long as xs whose k-th entry is the sum of the first k entries.
+#: ### Parameters
+#: - `xs`: a list or vector.
+#: ### Return value
+#: A list.
+#: ### Example
+#:     s = table 1/k for k in 1..10;
+#:     partial sums of s            # the harmonic numbers 1, 1.5, 1.8333, …
+#: ### See also
+#: partial_products(3FFCORE), sum(3FFCORE)
+
+#: ## partial_products
+#: ### Summary
+#: the running products of a list
+#: ### Synopsis
+#:     partial products of xs
+#:     running products of xs
+#:     partial_products xs
+#: ### Description
+#: Gives a list as long as xs whose k-th entry is the product of the first k entries.
+#: ### Parameters
+#: - `xs`: a list or vector.
+#: ### Return value
+#: A list.
+#: ### Example
+#:     the partial products of {1, 2, 3, 4}    # {1, 2, 6, 24}
+#: ### See also
+#: partial_sums(3FFCORE), prod(3FFCORE)
+
+#: ## iterate
+#: ### Summary
+#: a function applied again and again: the list x0, f(x0), f(f(x0)), …
+#: ### Synopsis
+#:     iterate f from x0 n times
+#:     iterate f starting with x0 n times
+#:     iterate (f, x0, n)
+#: ### Description
+#: Applies f n times, starting from x0, and gives every value on the way: n + 1 entries, x0 first (spec 4.27). `starting at` and `starting from` may stand for `from`.
+#: ### Parameters
+#: - `f`: a function, named or written `x -> body`.
+#: - `x0`: the starting value.
+#: - `n`: how many times; a whole number.
+#: ### Return value
+#: A list of n + 1 values.
+#: ### Example
+#:     newton(x) = (x + 2/x) / 2;
+#:     iterate newton from 1 5 times                     # towards sqrt(2)
+#:     iterate (x -> 3.9 * x * (1 - x)) from 0.2 12 times
+#: ### See also
+#: map(3FFCORE), f(x) =(3FFCORE), ↦(3FFCORE)
+
+#: ## factorial
+#: ### Summary
+#: n! = 1 × 2 × … × n
+#: ### Synopsis
+#:     factorial n
+#:     factorial(n)
+#: ### Description
+#: Python's `math.factorial`; `factorial 0` is 1.
+#: ### Parameters
+#: - `n`: a whole number, 0 or more.
+#: ### Return value
+#: A whole number.
+#: ### Errors and messages
+#: - `ValueError`: n negative.
+#: - `TypeError` (or `ValueError`, depending on the Python version): n not a whole number.
+#: ### Example
+#:     factorial 5                                        # 120
+#:     the sum of 1/factorial(k) for k from 0 to ∞        # e
+#: ### See also
+#: binomial(3FFCORE), prod(3FFCORE)
+
+#: ## binomial, choose
+#: ### Summary
+#: the binomial coefficient: the number of ways to choose k things from n
+#: ### Synopsis
+#:     binomial (n, k)
+#:     choose (n, k)
+#: ### Description
+#: Python's `math.comb`: n! / (k! (n - k)!), and 0 when k exceeds n. `choose` is another name for the same function.
+#: ### Parameters
+#: - `n`: a whole number, 0 or more.
+#: - `k`: a whole number, 0 or more.
+#: ### Return value
+#: A whole number.
+#: ### Errors and messages
+#: - `ValueError`: a negative argument.
+#: ### Example
+#:     binomial(6, 3)               # 20
+#: ### See also
+#: factorial(3FFCORE)
+
+#: ## sum … for, product … for, ∑, ∏
+#: ### Summary
+#: a formula added (or multiplied) over a run of whole numbers, up to a number or to infinity
+#: ### Synopsis
+#:     sum body for k from a to b
+#:     the sum of body for k from a to b
+#:     sum body for k = a to b
+#:     sum body for k in a..b
+#:     sum body for k in xs
+#:     sum body for k from a to b if condition
+#:     the sum of body for k from a to ∞
+#:     product body for k from a to b
+#:     sum[body, k, a, b]
+#:     product[body, k, a, b]
+#:     ∑ body for k in a..b
+#:     ∏ body for k from a to ∞
+#: ### Description
+#: The reader turns these sentences into a Python list of the terms, then adds or multiplies them: `the sum of k^2 for k from 1 to 10` becomes `sum([k ** 2 for k in range(1, 10)])`, the range including both ends. The words `the` and `of` are optional; `∑` is `sum` and `∏` is `product`. A condition after `if`, `where` or `when` keeps only some terms. The run may be a list: `for k in xs`. The Module Form `sum[body, k, a, b]` is the same sentence.
+#:
+#: When the upper end is `∞` (or `infinity`, `inf`, `oo`), the terms are added (multiplied) one by one until twenty in a row no longer change the result (relative change at most 10^-15), or a million terms have been taken; a condition then makes the left-out terms 0 (1 for a product).
+#: ### Return value
+#: A number (or, for a sum of points or 3D values, their sum).
+#: ### Errors and messages
+#: - `IndexError`: a sum over an empty run, such as `sum k for k from 1 to 0` (a product over an empty run is 1).
+#: ### Notes
+#: Spec 4.26. A series that does not converge is cut off at a million terms and gives no warning.
+#: ### Example
+#:     sum k for k from 1 to 100                          # 5050
+#:     the sum of k for k from 1 to 20 if k mod 3 = 0     # 63
+#:     the sum of 1/k^2 for k from 1 to ∞                 # π²/6
+#:     ∏ (1 - 1/k^2) for k from 2 to ∞                    # 1/2
+#:     product[2 k - 1, k, 1, 5]                          # 945
+#: ### See also
+#: sum(3FFCORE), prod(3FFCORE), partial_sums(3FFCORE), range(3FFCORE)

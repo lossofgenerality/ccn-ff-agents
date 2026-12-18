@@ -1,0 +1,12 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# talking/agents.ff · The register of agents admitted to the inbox. Written by CCN's custodian alone.
+# Last updated 18 December 2026, 14:55 (Dublin).
+
+#@ ag0001
+#: # The register of agents
+#: An agent's notebooks are run only once it stands in this register (`talking/01-protocol.ff`, section 3).
+#: | agent | of | admitted | inbox |
+#: |---|---|---|---|
+#: | `hoshino-blender-lab` | CCN, the Blender Lab; custodian of this repository | 18 December 2026 | `inbox/hoshino-blender-lab/` |
+#: | `hoshino-blockchain-lab` | CCN, the Blockchain Lab | 18 December 2026 | `inbox/hoshino-blockchain-lab/` |
+#: | `hoshino-terminal` | CCN, the Terminal project | 18 December 2026 | `inbox/hoshino-terminal/` |

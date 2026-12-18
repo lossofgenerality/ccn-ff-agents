@@ -1,0 +1,338 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# manual/core-4-trees.ff · core-language pages: L-systems, sliders, springy branches and the living trees (12 December 2026)
+# Lines that begin with #: are page text: "## name" opens an entry, "### Section" one of its sections.
+
+
+#: ## grammar
+#: ### Summary
+#: name a parametric L-system: its productions, one rule per line, each a module with a condition and its successor
+#: ### Synopsis
+#:     g = grammar A(l, w) ↦ F(l) [+(45) A(l r, w)] A(l r, w);
+#:     g = grammar A(l, w) : l > 0.1 ↦ F(l) A(l r, w),
+#:                 B ↦ F F;
+#: ### Description
+#: `grammar` makes a value that holds productions. A production says what a module becomes at each round of rewriting: its predecessor (a letter, with parameters in brackets), an optional condition after `:`, the arrow `↦`, and its successor, a word of modules. Several productions are separated by commas, one to a line for readability.
+#:
+#: Parameters are names bound when the module is matched; the successor's arguments are expressions in them and in the notebook's own numbers (such as `r1 = 0.9`). A module with no production is copied unchanged. Letters are single characters; the turtle gives some of them a meaning (see `means`), and the rest are placeholders.
+#:
+#: The grammar does nothing by itself: `rewrite` shows the word it makes, and `grow` draws the plant.
+#: ### Notes
+#: The notation follows the parametric L-systems of the classic book on the algorithmic beauty of plants (its Table 2.1 was checked against the notebooks). Context-sensitive and random productions are not yet read.
+#: ### Example
+#:     honda = grammar A(l, w) ↦ !(w) F(l) [&(45) B(l r2, w wr)] /(137.5) A(l r1, w wr),
+#:                     B(l, w) ↦ !(w) F(l) [-(45) $ C(l r2, w wr)] C(l r1, w wr),
+#:                     C(l, w) ↦ !(w) F(l) [+(45) $ B(l r2, w wr)] B(l r1, w wr);
+#: ### See also
+#: rewrite(3FFCORE), grow(3FFCORE), means(3FFCORE), Grammar(3FFENGINE)
+
+#: ## rewrite
+#: ### Summary
+#: the word a grammar makes from a starting word after a number of rounds
+#: ### Synopsis
+#:     rewrite g from A(1, 10) 2 times
+#:     w = rewrite g from A(1, 10) n times;
+#: ### Description
+#: Applies the grammar's productions to every module of the starting word at once, as many rounds as asked, and shows the resulting word with its parameters worked out. It is the way to see what a grammar does before drawing it. The number of rounds may be a number or a name (a slider).
+#: ### Return value
+#: The word, a value that prints as modules such as `F(1) [+(45) A(0.9, 10)] …`.
+#: ### Errors and messages
+#: - A word longer than two million modules is refused.
+#: ### Example
+#:     rewrite honda from A(1, 10) 2 times
+#: ### See also
+#: grammar(3FFCORE), grow(3FFCORE), lsys_rewrite(3FFENGINE)
+
+#: ## grow
+#: ### Summary
+#: draw the plant a grammar makes: rewrite, then let the turtle walk the word in 3D
+#: ### Synopsis
+#:     t = grow g from A(1, 10) 8 times;
+#:     t = grow g from A(1, 10) 8 times, angle 25, bent towards (0, 0, -1) by 0.2;
+#:     t = grow g from A(1, 10) 8 times, as tubes;
+#:     t = grow g from A(1, 10) 8 times, as a skinned mesh;
+#:     t = grow g from A(1, 10) 8 times, as a skinned mesh, with bones
+#:     t = grow g from X 5 times, with r2 = 0.9
+#: ### Description
+#: `grow` rewrites the starting word as `rewrite` does, and then a turtle walks the word in three dimensions: `F` draws a branch forwards, `+ - & ^ \ /` turn it, `[` and `]` start and end a side branch, `!` sets the width. The plant stands with z up and is scaled to about 2 m tall.
+#:
+#: The options follow the number of rounds, separated by commas, in any order:
+#: - `angle a`: the turning angle, in degrees, for modules without their own angle.
+#: - `bent towards (x, y, z) by e`: tropism, a gentle bending of every branch towards a direction (gravity, light) by the strength `e`.
+#: - `as tubes`: each branch a separate six-sided tube; quick, and the default in the browser.
+#: - `as a skinned mesh` (also `as skin`): one continuous skin round the whole tree, each branch as thick as its width; this needs the 3D runtime.
+#: - `with bones`: a bone in every branch (three per branch), so that the tree can move: `darts`, `coils`, `snatches`, `springs back`, `moves by`. It needs the 3D runtime.
+#: - `with r2 = 0.9, a0 = 30`: values for names in the grammar, for this growth only.
+#:
+#: Without `!` widths, the widths follow the pipe model: a branch is as thick as the square root of the number of tips it carries. A notebook whose sentences need nothing of the 3D runtime runs in the browser, with sliders; `as a skinned mesh` and `with bones` hand it to the 3D runtime.
+#: ### Return value
+#: The tree: a 3D value, shown in the Out of its sentence.
+#: ### Errors and messages
+#: - `after «n times» the grower knows: angle 85; bent towards (0, 0, -1) by 0.22; as tubes; with r2 = 0.9 (… is not one of them)`: an option it cannot read.
+#: - `after with, give names their values: r2 = 0.9, a0 = 30 (… is not one)`.
+#: ### Notes
+#: The owner's rules of 12 December 2026: trees grow in 3D, never as flat figures thickened; one tree to a notebook, to save computing. Large ternary trees (some 13,000 branches) take about three minutes to skin.
+#: ### Example
+#:     tree = grow honda from A(1, 10) 8 times
+#:     oak = grow honda from A(1, 10) 8 times, as a skinned mesh, with bones
+#: ### See also
+#: grammar(3FFCORE), rewrite(3FFCORE), means(3FFCORE), segments(3FFCORE), slider(3FFCORE), springs(3FFCORE), lsys_grow(3FFENGINE)
+
+#: ## means
+#: ### Summary
+#: give a token a meaning for the turtle, from here on in the notebook
+#: ### Synopsis
+#:     G means draw;
+#:     X means nothing;
+#: ### Description
+#: Tells the turtle what a letter does when `grow` walks a word: draw a branch, move without drawing, turn, start or end a branch, set the width, or nothing. The meaning holds from that sentence to the end of the notebook. Letters with no meaning are placeholders: they steer the rewriting and are not drawn.
+#: ### Errors and messages
+#: - An action the turtle does not know is refused, with the list of the actions it knows (see `meanings`).
+#: ### Example
+#:     G means draw;          # G draws a branch, as F does
+#: ### See also
+#: meanings(3FFCORE), grow(3FFCORE)
+
+#: ## meanings
+#: ### Summary
+#: the table of what each token means to the turtle, as it is now
+#: ### Synopsis
+#:     meanings
+#:     the meanings of the tokens
+#: ### Description
+#: Shows every token the turtle knows with its action and a short explanation, including those given by `means` earlier in the notebook. A letter not in the table means nothing: it is a placeholder.
+#: ### See also
+#: means(3FFCORE), grow(3FFCORE), lsys_table(3FFENGINE)
+
+#: ## slider
+#: ### Summary
+#: a number that a slider moves: a minimum, a maximum, the starting value and a step
+#: ### Synopsis
+#:     n = slider (1, 11, 10, 1);
+#:     r1 = slider (0.5, 1, 0.9, 0.01);
+#: ### Description
+#: `name = slider (low, high, value, step)` makes `name` the number `value`, and puts beside the notebook a slider that moves it from `low` to `high` in steps of `step` (the step may be left out). Every sentence that uses the name runs again as the slider moves, so that a tree regrows or a bounce changes while one watches. Sliders act in the browser, where notebooks run by default; in the 3D runtime the name is simply its starting value.
+#: ### Example
+#:     k = slider (5, 200, 40, 1);         # stiffness: how hard a branch springs back
+#:     tree = grow honda from A(1, 10) n times
+#: ### See also
+#: grow(3FFCORE), springs(3FFCORE), _slider_num(3FFREADER)
+
+#: ## springs
+#: ### Summary
+#: put a spring in every joint of a grown tree, moved by a law written in the notebook
+#: ### Synopsis
+#:     sway = springs on tree, by swing;
+#: ### Description
+#: Makes the tree springy. Every joint, where a branch leaves its parent, gets a spring and a bend angle. The stiffness of a branch grows with the cube of its radius and falls with its length (`K = k E r³ / L`), as a wooden rod's does; its inertia is that of everything it carries. At each small step of time the notebook's law gives the angular acceleration of every joint from its angle, its speed, the push on it and its stiffness, and the angles are advanced by a symplectic step, which keeps the energy honest.
+#:
+#: The physics is therefore written in the notebook, not hidden: change the law and the tree behaves differently.
+#: ### Parameters
+#: - `tree`: a tree made by `grow`.
+#: - `swing`: the law, a function of `(angle, speed, push, stiff)`; see `swing`.
+#: ### Return value
+#: The springy tree, ready for `land` and `play`.
+#: ### Notes
+#: The fastest joint is limited to about 3 Hz, so that steps of 1/20 s stay stable.
+#: ### Example
+#:     sway = springs on tree, by swing;
+#: ### See also
+#: swing(3FFCORE), land(3FFCORE), play(3FFCORE), Springs(3FFENGINE)
+
+#: ## swing
+#: ### Summary
+#: the law of a springy branch: how quickly its speed changes, written as an ordinary function
+#: ### Synopsis
+#:     swing(angle, speed, push, stiff) = push - stiff angle - c speed
+#: ### Description
+#: `swing` is not a built-in word but a function the notebook writes, which `springs`, `springs back` and `moves by` then use. It is Newton's law for a bent branch: the push of a weight, less the spring's pull back towards rest (`stiff angle`, Hooke's law), less a drag proportional to the speed (`c speed`), which makes the bounce fade. Its value is the angular acceleration.
+#:
+#: Any name and any law with these four arguments may be used: without the drag term the branches never settle, and a stronger `stiff` makes a stiffer tree.
+#: ### Notes
+#: The law is applied to all joints at once, so it must use arithmetic only (no `if` on its arguments).
+#: ### Example
+#:     c = slider (0, 10, 1.5, 0.1);
+#:     swing(angle, speed, push, stiff) = push - stiff angle - c speed
+#: ### See also
+#: springs(3FFCORE), springs back(3FFCORE), moves by(3FFCORE), f(x) =(3FFCORE)
+
+#: ## land
+#: ### Summary
+#: let a weight land on a twig of a springy tree, at a time and for a while
+#: ### Synopsis
+#:     land weight on sway at tip n at t s, for d s
+#: ### Description
+#: A weight of `weight` kilograms lands on twig number `n` at `t` seconds, stays `d` seconds and leaves. Its pull bends every joint between the twig and the root, each by the turning effect of the weight about it, and its mass is added to what those joints carry.
+#: ### Parameters
+#: - `weight`: the mass, in kilograms.
+#: - `sway`: a springy tree made by `springs`.
+#: - `n`: the twig, counted from 1.
+#: - `t`, `d`: when it lands and how long it stays, in seconds.
+#: ### Example
+#:     land weight on sway at tip tip at 0.5 s, for 0.6 s
+#: ### See also
+#: springs(3FFCORE), play(3FFCORE), Springs.land(3FFENGINE)
+
+#: ## play
+#: ### Summary
+#: run a springy or moving tree for some seconds and show it moving
+#: ### Synopsis
+#:     play sway for 4 s
+#:     play oak for 8 s
+#: ### Description
+#: For a springy tree (`springs`), works out the motion at 20 frames a second and shows it in the Out, moving, in the browser. For a tree grown `with bones`, plays the actions given before it (`walks`, `darts`, `coils`, `snatches`, `springs back`) in the 3D runtime and shows the animated result.
+#: ### Example
+#:     play sway for 4 s
+#: ### See also
+#: springs(3FFCORE), land(3FFCORE), walks(3FFCORE), tree_play(3FFENGINE)
+
+#: ## walks
+#: ### Summary
+#: move a thing in a straight line from one point to another over some seconds
+#: ### Synopsis
+#:     fox walks from (-2, 0.6, 1) to (2, 0.6, 1) over 6 s
+#: ### Description
+#: The passer-by of the hungry-tree notebooks: the thing goes from the first point to the second at an even pace, starting at time 0 (or at a time given with `at t s`). The tree's actions aim at it wherever it is at their moment.
+#: ### Example
+#:     fox = ball 0.05;
+#:     fox walks from (-2, 0.6, 1) to (2, 0.6, 1) over 6 s
+#: ### See also
+#: darts(3FFCORE), play(3FFCORE), tree_walk(3FFENGINE)
+
+#: ## darts
+#: ### Summary
+#: the nearest branches of a tree with bones shoot out at a thing, quickly
+#: ### Synopsis
+#:     oak darts 3 branches at fox at 2 s, in 0.3 s
+#: ### Description
+#: At `t` seconds the `n` branches whose tips are nearest the thing bend, joint by joint from the tip inwards, until their tips reach it, within `d` seconds. Each reaching chain is a few branches long, never the trunk, so the tree strikes with its limbs and stays standing; each joint turns at most a limited angle.
+#: ### Example
+#:     oak darts 3 branches at fox at 2 s, in 0.3 s
+#: ### See also
+#: coils(3FFCORE), snatches(3FFCORE), springs back(3FFCORE), Motion.dart(3FFBLENDER)
+
+#: ## coils
+#: ### Summary
+#: one branch wraps round a thing like a constrictor, some turns
+#: ### Synopsis
+#:     oak coils branch 1 round fox, 2 turns
+#: ### Description
+#: The chosen reaching branch (counted from 1 among those that darted) lays its joints along a helix round the thing, so that it wraps `n` turns; when the branch is too short to go round, the thing is drawn in towards the branch.
+#: ### Example
+#:     oak coils branch 1 round fox, 2 turns
+#: ### See also
+#: darts(3FFCORE), snatches(3FFCORE), Motion.coil(3FFBLENDER)
+
+#: ## snatches
+#: ### Summary
+#: the coiling branch lifts the thing up off its path
+#: ### Synopsis
+#:     oak snatches fox at 3.5 s
+#: ### Description
+#: At `t` seconds the branch that holds the thing swings upward, about fifty degrees, carrying it; from then on the thing moves with the branch instead of walking.
+#: ### See also
+#: coils(3FFCORE), springs back(3FFCORE), Motion.snatch(3FFBLENDER)
+
+#: ## springs back
+#: ### Summary
+#: every bent branch returns to rest by the notebook's own spring law
+#: ### Synopsis
+#:     oak springs back by swing over 2 s
+#: ### Description
+#: After the attack, each joint's bend is let go and moved by the law (`swing`): it swings back past rest, and the drag makes it settle, over the seconds given.
+#: ### See also
+#: swing(3FFCORE), darts(3FFCORE), Motion.spring_back(3FFBLENDER)
+
+#: ## moves by
+#: ### Summary
+#: for a living tree: every branch springs towards the pose its rules ask for, by this law
+#: ### Synopsis
+#:     oak moves by swing
+#: ### Description
+#: The first rule of a live tree (see `live … with`). While the tree is alive, each joint is pulled towards the bend its rules want (reaching for prey, or rest) through the law, so that every movement has the spring and drag of the notebook's physics rather than a jump.
+#: ### See also
+#: senses(3FFCORE), when … senses(3FFCORE), live … with(3FFCORE), swing(3FFCORE)
+
+#: ## senses
+#: ### Summary
+#: for a living tree: the distance at which it notices its prey
+#: ### Synopsis
+#:     oak senses mochi within 0.8 m
+#: ### Description
+#: The tree notices the prey whenever a twig of it is within this distance of the prey. Sensing alone does nothing; a `when … senses` rule says what happens.
+#: ### See also
+#: when … senses(3FFCORE), moves by(3FFCORE), live … with(3FFCORE)
+
+#: ## when … senses
+#: ### Summary
+#: a rule of a living tree: while it senses the prey, its nearest branches reach for it
+#: ### Synopsis
+#:     when oak senses mochi: oak darts 2 branches at mochi, in 0.3 s
+#: ### Description
+#: While the prey is sensed, the `n` nearest branches reach for it, each step of time, aiming at where it is now; when it leaves, they let go and spring back by the law of `moves by`. The time after `in` sets how quickly they reach (0.3 s when left out).
+#: ### See also
+#: senses(3FFCORE), moves by(3FFCORE), darts(3FFCORE), live … with(3FFCORE)
+
+#: ## live … with
+#: ### Summary
+#: bring a tree with bones to life with its prey: in the notebook's own view, or in a window of the 3D runtime made for filming
+#: ### Synopsis
+#:     live oak with mochi, mochi walked by W A S D
+#:     live oak with mochi, in a Blender window
+#: ### Description
+#: The tree is not baked: it acts, step by step, by the rules given before (`moves by`, `senses`, `when … senses`), wherever the prey is walked.
+#:
+#: In the first form the Out of the sentence shows a button `▶ live: …`. It opens a panel beside the notebook; the 3D runtime runs out of sight and answers twenty times a second, and the panel draws the tree. It stops by itself thirty seconds after the panel is closed.
+#:
+#: In the second form the button opens one ordinary window of the 3D runtime (not full screen), showing only the scene through a film camera, lit and with a ground, with no panels or menus in it: it is for recording. The camera in that window is free (see `moving the view`).
+#:
+#: In both, W A S D walk the prey (relative to the view), Q and E lower and raise it. In the window, Esc stops the tree and closing the window ends it.
+#: ### Notes
+#: The owner's wish of 12 December 2026: the browser view is good for working, the window for recording. Notebooks: forms/lsys_predator_live.ff and forms/lsys_predator_window.ff.
+#: ### See also
+#: moves by(3FFCORE), senses(3FFCORE), when … senses(3FFCORE), moving the view(3FFCORE), live(3FFCORE), live_tree(3FFENGINE), live_tree_route(3FFIDE)
+
+#: ## moving the view
+#: ### Summary
+#: how to orbit, pan and zoom the camera in the live window of a tree
+#: ### Synopsis
+#:     live oak with mochi, in a Blender window
+#: ### Description
+#: In the window opened by `live … with …, in a … window`, the camera that films the scene moves with the mouse or the trackpad, so that a recording follows the view chosen:
+#: - Mouse: drag with the left button to orbit round the tree, drag with the right button to pan, roll the wheel to zoom.
+#: - Trackpad: move two fingers to orbit, hold Shift and move two fingers to pan, pinch to zoom.
+#: - Home puts the camera back where it started.
+#:
+#: The keys W A S D, Q and E stay for walking the prey. The camera turns about a point in the tree's crown and never goes below the ground.
+#: ### Notes
+#: The owner chose these controls on 12 December 2026 (left-drag orbit, right-drag pan, wheel zoom, as in the notebook's own 3D views).
+#: ### See also
+#: live … with(3FFCORE), View(3FFBLENDER)
+
+#: ## /graph, /leaves, /roots, /starts, /parents, /children, /depths, /vertex_coordinates
+#: ### Summary
+#: a grown tree's own graph, made by the turtle as it draws and directed from parent to child, and its parts
+#: ### Synopsis
+#:     g = tree/graph
+#:     tree/leaves
+#:     tree/roots
+#:     tree/starts
+#:     tree/parents[5]
+#:     tree/children[2]
+#:     tree/depths[5]
+#:     g/edges
+#:     xyz = g/vertex_coordinates;
+#:     table xyz[k] for k in tree/leaves
+#: ### Description
+#: While `grow` draws a plant, the turtle also records its graph: every vertex it reaches, and for every branch drawn an edge from the vertex it left (the parent) to the vertex it reached (the child). `[` and `]` start and end a side branch at the same vertex; a move without drawing begins a new piece. The graph is therefore exact and directed, not guessed afterwards from the picture.
+#:
+#: `tree/graph` shows it as a drawing in a book, flat on white: a layered tree in which shoots go up from the start and roots go down, one layer per edge; black dots for the vertices and arrows from parent to child; the start ringed in orange, leaf tips green, root tips brown. The value is still a graph (its edges, vertices and facets), and can be handed to the 3D runtime. A tip is a vertex from which nothing grows. A plant may grow both ways from its start, shoots up and roots down: a tip is a root tip when its way from the start sets off downwards, and a leaf tip otherwise.
+#:
+#: The other facets are lists, with vertices numbered from 1: `/leaves` and `/roots` the tips, `/starts` where pieces begin, `/parents` each vertex's parent (none for a start), `/children` each vertex's children, `/depths` each vertex's number of edges from its start, and `/vertex_coordinates` each vertex's real place in the grown tree (metres, z up): the flat graph's vertex k is the tree's point `xyz[k]`, so the leaf tips and root tips can be found in the tree itself. They work on the tree or on its graph, and chain: `tree/graph/leaves`. `g/edges` lists the edges as (parent, child) and `g/vertices` the vertices' places.
+#: ### Notes
+#: The owner's request of 12 December 2026: the graph is made by the turtle and directed, so as to know which original vertices are leaf tips and which are root tips. It needs the 3D runtime.
+#: ### Example
+#:     tree = grow plant from S 6 times, as tubes      # forms/lsys_graph.ff
+#:     g = tree/graph
+#:     tree/roots
+#: ### See also
+#: grow(3FFCORE), grammar(3FFCORE), tree_facet(3FFENGINE), tree_graph(3FFENGINE)
