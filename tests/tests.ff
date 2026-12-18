@@ -17,10 +17,11 @@
 #: | 9 | `t9`: the sum of 1/2^k for k from 1 to 20 | `0.9999990463` |
 #: | 10 | `t10`: a function that gives the word "pass" for 50 or more and "fail" otherwise, mapped over the list {72, 31} | `{pass, fail}` |
 #: | 11 | `t11`: the greatest common divisor of 84 and 36 | `12` |
-#: | 12 | `t12`: a ball of radius 1 whose centre is at (0, 0, 2) | the ball itself |
+#: | 12 | `t12`: a ball of radius 1 whose centre is at (0, 0, 2) | `{"shapes": [{"kind": "ball", "at": [0.0, 0.0, 2.0], "colour": "#4FC3F7", "radius": 1.0}]}` (the record of the ball, as `results/` writes it) |
 
 #@ ts0002
 #: ## Notes
 #: 1. A function's own name must not be a word of the language (`language/00-the-notebook.ff`, section 6).
+#: 4. A step may hold other sentences besides the one that names the task's value; only the Out line of `t1` … `t12` is graded. A predicted `# Out: …` comment may be written beside a sentence; the runner replaces it with the true Out line.
 #: 2. A task asks for its value to be made in the manner it states (a table, a map, an iteration); a value typed out by hand does not pass.
 #: 3. Task 9 tends to 1 as more terms are taken: the sum of the first n terms is 1 − 1/2ⁿ. Say why in page text, as the house rules ask (`language/house-rules.ff`, rule 3).

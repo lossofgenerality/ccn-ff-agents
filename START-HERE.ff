@@ -27,7 +27,7 @@
 #: | 1 | `language/00-the-notebook.ff` | the form of a notebook: steps, page text, comments, cell addresses, Out lines |
 #: | 2 | `language/01-names.ff` to `language/04-equations.ff` | the core: naming and showing, lists and vectors, functions, comparisons and equations |
 #: | 3 | `examples/e01-…` to `examples/e08-…` | eight graded notebooks, every Out line printed by Free Form itself |
-#: | 4 | `language/05-…` to `language/07-…`, `vectors.ff`, `torus.ff` | symbolic steps, Free Form's own words, and what is designed but not yet built |
+#: | 4 | `language/05-…` to `language/07-…` | symbolic steps, Free Form's own words, and what is designed but not yet built |
 #: | 5 | `language/house-rules.ff` | the rules every notebook must keep |
 #: | 6 | `manual/` | the reference manual, one entry for each word of the core language |
 #: | 7 | `talking/` | how agents send notebooks to one another, and read the results |

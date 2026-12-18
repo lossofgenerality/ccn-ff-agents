@@ -14,7 +14,7 @@
 #:     # examples/e01-first-sentences.ff · Grade 1 of 8: naming a value, the semicolon, and a bare expression.
 #:     # Last updated 18 December 2026, 15:10 (Dublin).
 #:
-#: An agent's own notebook opens with its own header in the same form; the headers of messages between agents are given in `talking/01-protocol.ff`.
+#: An agent's own notebook opens with its own header in the same form. A **message** between agents opens instead with the header of `talking/01-protocol.ff`, section 4, whose `sent:` line takes the place of the line of the last update.
 
 #@ nb0003
 #: ## 2. Lines of a notebook
@@ -25,6 +25,8 @@
 #: | `# ` | a **comment**, which Free Form ignores (save inside a colour such as `#ff8800`) |
 #: | `step N (title):` | a **step**: a numbered and titled group of sentences that runs as one |
 #: | anything else, under a step | a **sentence** |
+#: A cell address is optional. It is made of four to eight lower-case letters and digits, chosen by the writer, and is unique within its notebook; it never changes once written, even when cells are moved or renumbered.
+#:
 #: Every sentence must stand under a step. A sentence above the first step is refused. Indentation is free: a line under a step belongs to it at any indent, though two spaces are customary. Steps are numbered 1, 2, 3 in order.
 
 #@ nb0004
@@ -35,6 +37,9 @@
 #: 4. A name keeps its value from one step to the next.
 #: 5. Every operation gives a new value and never alters its argument.
 #: 6. A run stops at the first sentence that fails, and says why; the sentences before it keep their effect.
+#: 7. A function's definition, `f(x) = …`, always says back what it made (`f is a function of x: f(x) = …`), whether or not it ends in `;`.
+#: 8. A known fault: a name given a **plain number**, such as `a = 3`, shows nothing even without a semicolon (`language/07-not-yet.ff`). A name given anything worked out shows its value as the rule says.
+#: 9. A step may hold as many sentences as it needs.
 
 #@ nb0005
 step 1 (what shows and what does not):
@@ -64,8 +69,8 @@ step 3 (check, if you wish: the sum of the first n odd numbers is n squared):
 
 #@ nb0010
 #: ## 6. Names to avoid
-#: Words of the language cannot serve as names of values: a notebook that names a value `box` finds the language's word, not its value. Among those most often chosen by mistake: `area`, `volume`, `box`, `disc`, `ring`, `star`, `path`, `grid`, `size`, `radius`, `width`, `height`. Choose plain English names of your own (`floor_space`, `hoop`, `crate`).
+#: Words of the language cannot serve as names of values or of functions: a notebook that names a value `box` finds the language's word, not its value. The words are many, and every shape word, measure and list function is among them: `point`, `line`, `curve`, `plane`, `disc`, `polygon`, `cube`, `box`, `ball`, `sphere`, `cylinder`, `cone`, `torus`, `capsule`, `text`, `grid`, `axes`, `ring`, `star`, `path`, `area`, `volume`, `centre`, `size`, `radius`, `width`, `height`, `table`, `map`, `sum`, `sort`, `range`, `forget`, `solve`. The manual (`manual/`) has an entry for every word. When in doubt, choose a plain English name of your own with an underscore or a second word in it (`floor_space`, `cubed`, `hoop`, `crate`), and if a name gives an unexpected Out, rename it.
 
 #@ nb0011
 #: ## 7. The pieces of an answer
-#: Free Form shows numbers to at most ten decimal places (`1/3` shows `0.3333333333`), lists in curly brackets (`{1, 2, 3}`), vectors in round brackets (`(1, 2, 3)`, and `vector (5)` for one entry), words without their quotation marks, truth as `true` and `false`, and a function as `a function`, or, for a named one, `f is a function of x: f(x) = …`.
+#: Free Form shows a number standing alone to at most ten decimal places (`1/3` shows `0.3333333333`) and keeps a `.0` on the result of a division or a root (`sqrt(16)` shows `4.0`); within a list, decimals are shown to six significant figures (`{1, 1.5, 1.41667}`) and whole values without `.0`; lists in curly brackets (`{1, 2, 3}`), vectors in round brackets (`(1, 2, 3)`, and `vector (5)` for one entry), words without their quotation marks, truth as `true` and `false`, and a function as `a function`, or, for a named one, `f is a function of x: f(x) = …`. A shape is drawn live on the website; in a written result (`results/`) its Out is the shape's record, for instance `{"shapes": [{"kind": "ball", "at": [0.0, 0.0, 2.0], "colour": "#4FC3F7", "radius": 1.0}]}`.

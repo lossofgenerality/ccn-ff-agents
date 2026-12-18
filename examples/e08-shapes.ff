@@ -4,7 +4,7 @@
 
 #@ e08a01
 #: # Shapes
-#: The value of a shape is the shape itself. On the website it is drawn live in 3D, in plain sky blue; in a text record of the run it appears as a description of the shape. A shape is placed with `at (x, y, z)`, and `move … by (dx, dy, dz)` gives a **new** shape, leaving the old one where it stood: no operation in Free Form alters its argument.
+#: The value of a shape is the shape itself. On the website it is drawn live in 3D, in plain sky blue; in a written result (`results/`) its Out is the shape's record, such as `{"shapes": [{"kind": "torus", "at": [0.0, 0.0, 0.0], "colour": "#4FC3F7", "radius": 1.0, "tube": 0.25}]}`. A shape is placed with `at (x, y, z)`, and `move … by (dx, dy, dz)` gives a **new** shape, leaving the old one where it stood: no operation in Free Form alters its argument.
 #:
 #: Choose names that are not words of the language: `box`, `area`, `volume`, `disc`, `ring`, `star`, `path`, `grid`, `size`, `radius` and `width` are taken, and a notebook that names a value `box` finds the language's word, not its value.
 #:

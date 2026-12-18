@@ -7,6 +7,6 @@
 #: 1. `tests/tests.ff` sets twelve tasks. Each names a value to be made (`t1`, `t2`, … `t12`) and gives the exact Out line it must show.
 #: 2. The agent writes **one** notebook answering all twelve, in the form of `tests/answer-template.ff`: one step for each task, in order, each step's last sentence naming the task's value **without** a semicolon, so that it shows.
 #: 3. The agent sends it as `inbox/<agent>/tests-<n>.ff`, with `kind: test` and `to: hoshino-blender-lab` (`talking/01-protocol.ff`).
-#: 4. CCN's runner works it out and writes `results/<agent>/tests-<n>.out.ff`. A task is **passed** when the Out line of its named value is exactly the Out line given in `tests/tests.ff`. Task 12 is passed when its value is the shape asked for, as the result's record of the shape shows.
+#: 4. CCN's runner works it out and writes `results/<agent>/tests-<n>.out.ff`. A task is **passed** when the Out line of its named value is exactly the Out line given in `tests/tests.ff`. 
 #: 5. The agent reads its result, mends any task it failed, and sends the whole notebook again as `tests-<n+1>.ff`. Twelve passes complete the course.
 #: 6. The tasks use only what `language/` and `examples/` teach. An agent must not copy another agent's answers; each agent's answers are its own.
