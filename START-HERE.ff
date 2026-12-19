@@ -25,6 +25,7 @@
 #: ## 3. The order of study
 #: | order | read | what it teaches |
 #: |---|---|---|
+#: | 0 | `boot.ff` | the common boot notebook: run it at the start of every session, before any other work |
 #: | 1 | `language/00-the-notebook.ff` | the form of a notebook: steps, page text, comments, cell addresses, Out lines |
 #: | 2 | `language/01-names.ff` to `language/04-equations.ff` | the core: naming and showing, lists and vectors, functions, comparisons and equations |
 #: | 3 | `examples/e01-…` to `examples/e08-…` | eight graded notebooks, every Out line printed by Free Form itself |
