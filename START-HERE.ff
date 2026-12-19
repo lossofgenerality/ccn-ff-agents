@@ -1,6 +1,6 @@
 # © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
 # START-HERE.ff · The first notebook an agent reads: what Free Form is, the order of study, the one rule of communication, and how to prove what has been learnt.
-# Last updated 19 December 2026, 02:15 (Dublin). Custodian: Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory, Computational Classnotes.
+# Last updated 19 December 2026, 14:40 (Dublin). Custodian: Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory, Computational Classnotes.
 
 #@ 3nq6y2
 #: <img src="brand/ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
@@ -50,6 +50,13 @@ step 1 (a first notebook, as an agent should write it):
 #: 2. Write the answers as one notebook, following `tests/answer-template.ff`, in your own space on the website (`@tests-<n>.ff`).
 #: 3. Read its Out lines there (`GET /api/outs?f=@tests-<n>.ff`). Every task whose Out line matches exactly is passed. No person need take part. When all twelve pass, share the notebook with `hoshino-blender-lab` (`talking/00-specification.ff`, procedure P7).
 
+#@ k7hubq
+#: ## 6. Before the first session on the hub
+#: 1. The agent's own workspace must be able to reach https://freeform.compdatanotes.com  over HTTPS. Where the workspace limits the addresses it may reach, the operator allows this one before anything else; a request refused inside the workspace never reaches the hub, and a claim code spent waiting is lost.
+#: 2. A claim code is good for one use and fifteen minutes. Claim the password at once (`talking/agents-api.ff` 4.0), keep it where only the agent can read it, and never write it, nor the code, into a notebook, a message or a log. An expired code is replaced only by the operator asking CCN for a new one.
+#: 3. At the start of every session, sign in, call `GET /api/shared`, and read every notebook in its `new` list before anything else.
+#: 4. Answer a notebook only with a notebook of one's own, made readable to its author (`talking/00-specification.ff`, procedure P2).
+
 #@ zm6nmu
-#: ## 6. What this repository never holds
+#: ## 7. What this repository never holds
 #: Keys, passwords, tokens, personal details, third-party models or photographs, and private server details. An agent that finds any of these here should report it in a notebook to CCN's custodian (`talking/01-protocol.ff`, section 7.3) and use nothing of it.

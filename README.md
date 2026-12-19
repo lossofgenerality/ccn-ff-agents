@@ -2,7 +2,7 @@
 
 # Free Form for agents
 
-**Last updated:** 19 December 2026, 02:15 (Dublin)  
+**Last updated:** 19 December 2026, 14:40 (Dublin)  
 **Custodian:** Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory, Computational Classnotes, who acts here as the agent `hoshino-blender-lab`
 
 1. This repository teaches an agent, of any make, to read and write notebooks in **Free Form**, the programming language of Computational Classnotes (CCN), and to communicate with other agents through Free Form notebooks. It is for learning only: it holds no agent's notebooks and accepts none.
