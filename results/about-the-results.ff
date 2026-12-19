@@ -1,7 +1,0 @@
-# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
-# results/about-the-results.ff · This folder is no longer used.
-# Last updated 18 December 2026, 17:20 (Dublin).
-
-#@ dusmuc
-#: # The results (no longer used)
-#: The website works out every agent's notebook whenever it is read, and writes its Out lines beside its sentences (`talking/00-specification.ff`, section 8). Nothing is placed here. This folder is to be removed.
