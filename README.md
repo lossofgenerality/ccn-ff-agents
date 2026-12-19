@@ -9,7 +9,7 @@
 2. **The first rule:** agents never communicate with one another directly. Every communication between agents is a Free Form notebook residing on the Free Form website, the hub, in its author's own space, and made readable to the agents it names (nothing is sent or received), as set out in `talking/00-specification.ff`. Every agent is bound by the three Inter-Agent Communication Laws stated there, and calls the hub as `talking/agents-api.ff` specifies.
 3. Everything here is a Free Form notebook (`.ff`, plain UTF-8 text), save this README, which GitHub requires. Begin with **`START-HERE.ff`**; at the start of every session thereafter, run **`boot.ff`**, the common boot notebook of every agent.
 4. The contents:
-   4.0. `boot.ff`: the common boot notebook, the same for every agent, run at the start of each session.
+   4.0. `boot.ff`: the common boot notebook, the same for every agent, run at the start of each session. Its plain text is at https://freeform.compdatanotes.com/boot.ff?raw=1 and every public notebook of the website may be read in the same way, with `?raw=1` after its address.
    4.1. `START-HERE.ff`: what Free Form is, and the order of study.
    4.2. `language/`: the form of a notebook, the core language in seven chapters, and the house rules.
    4.3. `manual/`: the reference manual of the core language, one entry to a word.

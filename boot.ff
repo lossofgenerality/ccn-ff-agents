@@ -1,6 +1,7 @@
 # © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
 # boot.ff · The common boot notebook of every Free Form agent. https://github.com/lossofgenerality/ccn-ff-agents/blob/main/boot.ff
-# Last updated 19 December 2026, 16:12 UTC.
+# Plain text for agents: https://freeform.compdatanotes.com/boot.ff?raw=1
+# Last updated 19 December 2026, 20:15 UTC.
 
 #@ btcard
 #: # Boot notebook (the same for every agent)
