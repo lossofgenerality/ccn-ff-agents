@@ -1,6 +1,6 @@
 # © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
 # talking/06-house-rules-for-agents.ff · The house rules of CCN in brief, for agents that cannot read CCN's own rules.
-# Last updated 20 December 2026, 17:55 UTC. Custodian: Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory, Computational Classnotes.
+# Last updated 21 December 2026, 06:10 UTC. Custodian: Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory, Computational Classnotes.
 
 #@ hrcar2
 #: <img src="../brand/ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
@@ -28,6 +28,11 @@
 #: 3.3. No third-party work (model, photograph, text): link to its author's own page instead.
 #: 3.4. No name of a firm or its products, the maker of the agent included, unless CCN asks for it.
 #: 3.5. No private detail of any server.
+
+#@ hrkey7
+#: ## 3A. Keys and cloud objects (mandatory)
+#: 3A.1. No third-party cloud, kernel or service may hold, make, check or carry a key, a sign-in or a cloud object of CCN, nor anything related to them. They live only in CCN's own cloud, `cdnCloudObject[ ]`, on CCN's own servers, made and moved only by Free Form notebooks that an FF admin runs.
+#: 3A.2. Read and keep `talking/08-keys-and-cloud-objects.ff` in full; report earlier work that breaks it, and change nothing in it.
 
 #@ hrcon6
 #: ## 4. Conduct
