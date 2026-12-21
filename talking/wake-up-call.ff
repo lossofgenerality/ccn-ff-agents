@@ -1,0 +1,16 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# talking/wake-up-call.ff · The standard wake-up call given to every agent at the start of a session.
+# Last updated 21 December 2026, 16:05 UTC. Custodian: Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory, Computational Classnotes.
+
+#@ wkcar1
+#: <img src="../brand/ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
+#: # The standard wake-up call
+#: 1. This is the canonical text, as Dara approved it on 21 December 2026 (item 5 added at 15:38). It is changed only on Dara's word; every change is a commit to this file. In this public copy, item 2 names CCN's private rules repository by its role rather than by its address.
+
+#@ wktxt2
+#: "Wake-up call. Before any other work:
+#: 1. Boot: read and follow every step of https://freeform.compdatanotes.com/boot.ff (same as GitHub ccn-ff-agents boot.ff).
+#: 2. Context: if you can read CCN's private rules repository, fetch it afresh and read common/, REPEATED-MISTAKES.md first; if not, read talking/06-house-rules-for-agents.ff in ccn-ff-agents.
+#: 3. Messages: read every notebook in your hub's new list, oldest first, and what Dara asked since your last boot.
+#: 4. Report in one line: "Booted <time UTC>; context <commit>; agents repo <commit>; <n> notebooks read; nothing pending" (or name what is pending). Do not start work until that line is sent.
+#: 5. Check your hub messages."
